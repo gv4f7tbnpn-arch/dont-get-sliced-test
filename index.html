@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Don't Get Sliced!</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a2b1e;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;pointer-events:none;z-index:5}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{background:rgba(10,25,15,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;backdrop-filter:blur(4px)}
+#goal{text-align:center;font-size:21px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-top:8px}
+#barWrap{height:14px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.5);border-radius:999px;margin-top:8px;overflow:hidden}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#ffd23f,#ff7b39);border-radius:999px;}
+#massWrap{height:10px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.4);border-radius:999px;margin-top:6px;overflow:hidden}
+#mass{height:100%;width:100%;background:#ff8fb5}
+#massLabel{font-size:12px;font-weight:800;text-align:center;margin-top:3px;text-shadow:0 1px 2px #000}
+#popup{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(24px,8vw,34px);padding:0 16px;font-weight:1000;color:#ffd23f;text-shadow:0 3px 0 #7a3b00,0 5px 14px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:6;transform:scale(.8)}
+#warn{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:24px;font-weight:1000;color:#ff4757;text-shadow:0 2px 0 #fff,0 4px 12px rgba(0,0,0,.7);opacity:0;pointer-events:none;z-index:6}
+.controls{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:center;gap:10px;z-index:7;padding:0 14px}
+button{font:inherit;font-weight:900;border:0;border-radius:999px;padding:14px 22px;font-size:17px;background:#ffd23f;color:#3a2400;box-shadow:0 5px 0 #b8860b;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b8860b}
+button.small{background:rgba(10,25,15,.8);color:#fff;border:2px solid rgba(255,255,255,.4);box-shadow:none;padding:11px 16px;font-size:15px}
+.card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px;background:rgba(5,15,8,.35)}
+.card[hidden]{display:none}
+.panel{background:rgba(12,30,18,.94);border:3px solid #ffd23f;border-radius:28px;padding:26px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.panel h1{margin:0 0 6px;font-size:38px;line-height:1.05;color:#ffd23f}
+.panel h2{margin:0 0 10px;font-size:30px;color:#ffd23f}
+.panel p{margin:8px 0;font-size:17px;line-height:1.45}
+.panel .big{font-size:20px;font-weight:900}
+.stars{font-size:44px;letter-spacing:6px;color:#ffd23f;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.panel button{margin-top:14px;width:100%}
+.panel button.small{width:auto}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);text-align:center;font-weight:900;font-size:16px;text-shadow:0 2px 4px #000;z-index:5;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud">
+  <div class="row"><div class="pill" id="score">Punkte: 0</div><div class="pill" id="combo">Combo: ×1</div></div>
+  <div id="goal">Erreiche den Raptor!</div>
+  <div id="barWrap"><div id="bar"></div></div>
+  <div id="massWrap"><div id="mass"></div></div>
+  <div id="massLabel">Mallow: 100 % übrig</div>
+</div>
+<div id="warn">⚠ Achtung!</div>
+<div id="popup"></div>
+<div id="hint">Ziehen: links / rechts</div>
+<div class="controls">
+  <button class="small" id="pauseBtn">⏸ Pause</button>
+  <button class="small" id="restartBtn">↻ Neustart</button>
+  <button class="small" id="soundBtn">🔊 Ton an</button>
+</div>
+
+<div class="card" id="startCard">
+  <div class="panel">
+    <h1>Don't Get<br>Sliced!</h1>
+    <p class="big">Urzeit · Gegner 1: Raptor</p>
+    <p>Du bist <b>Mallow</b>, der Marshmallow. Laufe auf den Raptor zu und weiche seinen Krallen aus. Jeder Treffer schneidet wirklich ein Stück von dir ab!</p>
+    <p><b>Ziehen: links / rechts</b><br>Pass auf die rote Warnlinie auf.<br>Verlierst du deinen rosa Kern oder bleibst du unter 25 % übrig, ist es vorbei.</p>
+    <button id="playBtn">▶ Spielen</button>
+    <button class="small" id="supportBtn">Bericht an Support senden</button>
+  </div>
+</div>
+
+<div class="card" id="pauseCard" hidden>
+  <div class="panel">
+    <h2>Pause</h2>
+    <p>Das Spiel wartet auf dich.</p>
+    <button id="resumeBtn">▶ Weiter</button>
+    <button class="small" id="pauseRestartBtn">↻ Neustart</button>
+  </div>
+</div>
+
+<div class="card" id="endCard" hidden>
+  <div class="panel">
+    <h2 id="endTitle">BESIEGT!</h2>
+    <div class="stars" id="endStars">★★★</div>
+    <p id="endText"></p>
+    <button id="againBtn">↻ Nochmal spielen</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
+if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
+const VERSION="3D-Kern-Test 1";
+function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
+diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
+
+/* ---------- WebGL-Grundlagen ---------- */
+const vs=`attribute vec3 p;attribute vec3 c;varying vec3 v;uniform mat4 m;
+void main(){v=c;gl_Position=m*vec4(p,1.0);}`;
+const fs=`precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}`;
+function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));return h;}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+const aP=gl.getAttribLocation(prog,"p"),aC=gl.getAttribLocation(prog,"c"),uM=gl.getUniformLocation(prog,"m");
+const buf=gl.createBuffer();
+function matPersp(fov,asp,n,f){const t=1/Math.tan(fov/2);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];}
+function matMul(a,b){const o=new Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+function matLook(e,c,up){let z=norm(sub(e,c)),x=norm(cross(up,z)),y=cross(z,x);
+ return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1];}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l);};
+
+/* Geometrie-Sammler: Dreiecke mit Farbe, einfache Lichtschattierung */
+let verts=[];
+const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+function tri(a,b,c,col){const n=norm(cross(sub(b,a),sub(c,a)));const l=.78+.22*Math.abs(dot(n,norm([.4,.8,.6])));
+ const cc=col.map(v=>Math.min(1,v*l));for(const p of[a,b,c])verts.push(p[0],p[1],p[2],cc[0],cc[1],cc[2]);}
+function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col);}
+function rot(p,rx,ry,rz){let[x,y,z]=p;let c,s;
+ c=Math.cos(rz);s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];
+ c=Math.cos(rx);s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];
+ c=Math.cos(ry);s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];return[x,y,z];}
+function box(cx,cy,cz,sx,sy,sz,col,rz=0,rx=0,ry=0){
+ const h=[sx/2,sy/2,sz/2],P=[];
+ for(const zz of[-1,1])for(const yy of[-1,1])for(const xx of[-1,1])
+   {const r=rot([xx*h[0],yy*h[1],zz*h[2]],rx,ry,rz);P.push([cx+r[0],cy+r[1],cz+r[2]]);}
+ const F=[[0,1,3,2],[5,4,6,7],[4,0,2,6],[1,5,7,3],[2,3,7,6],[4,5,1,0]];
+ for(const f of F)quad(P[f[0]],P[f[1]],P[f[2]],P[f[3]],col);}
+function pyramid(cx,cy,cz,r,h,col,rz=0){const pts=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2;pts.push([cx+Math.cos(a)*r,cy,cz+Math.sin(a)*r]);}
+ const top=[cx-Math.sin(rz)*h,cy+Math.cos(rz)*h,cz];
+ for(let i=0;i<6;i++)tri(pts[i],pts[(i+1)%6],top,col);}
+function cyl(cx,cy,cz,r,h,col,seg=10,rz=0){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+ const p=(a,y)=>{const q=rot([Math.cos(a)*r,y,Math.sin(a)*r],0,0,rz);return[cx+q[0],cy+q[1],cz+q[2]];};
+ quad(p(a1,-h/2),p(a2,-h/2),p(a2,h/2),p(a1,h/2),col);}}
+
+/* ---------- Spielfigur: Polygon, exakt geschnitten ---------- */
+function roundedRect(w,h,r,n=5){const pts=[],cs=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,90],[-w/2+r,-h/2+r,180],[w/2-r,-h/2+r,270]];
+ for(const[cx,cy,a0]of cs)for(let i=0;i<=n;i++){const a=(a0+i/n*90)*Math.PI/180;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,cut:false});}
+ return pts;}
+function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a.x*b.y-b.x*a.y;}return Math.abs(s/2);}
+/* Sutherland-Hodgman: behält Seite n·p <= d. Markiert neue Schnittkante. */
+function clipPoly(poly,nx,ny,d){
+ const out=[];const val=p=>nx*p.x+ny*p.y-d;
+ for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],va=val(a),vb=val(b);
+  if(va<=0)out.push({x:a.x,y:a.y,cut:a.cut});
+  if((va<0&&vb>0)||(va>0&&vb<0)){const t=va/(va-vb);
+   out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,cut:true,entry:va<0});}}
+ /* Kante vom Eintritts- zum Austrittspunkt ist die Schnittkante */
+ for(let i=0;i<out.length;i++){const a=out[i];if(a.entry){a.cut=true;}}
+ return out;}
+const CORE={x:0,y:-.08,r:.14};
+let playerPoly,origArea,pieces=[];
+function resetPlayer(){playerPoly=roundedRect(1.15,1.35,.34);origArea=area(playerPoly);pieces=[];}
+resetPlayer();
+function massPct(){return Math.round(area(playerPoly)/origArea*100);}
+
+/* Angriff = Schnittebene: Linie mit Winkel, Abstand vom Weltzentrum */
+function applyCut(ang,offset){
+ /* Linie: Punkte p mit n·p = offset, n = Normale. In Spieler-Koordinaten: */
+ const nx=Math.cos(ang),ny=Math.sin(ang);
+ const dLocal=offset-(nx*G.px+ny*PLAYER_Y);
+ const vals=playerPoly.map(p=>nx*p.x+ny*p.y-dLocal);
+ if(Math.min(...vals)>=-0.001||Math.max(...vals)<=0.001)return{hit:false,near:Math.min(...vals.map(Math.abs))};
+ const coreVal=nx*CORE.x+ny*CORE.y-dLocal;
+ const keepNeg=coreVal<=0;
+ const kept=clipPoly(playerPoly,keepNeg?nx:-nx,keepNeg?ny:-ny,keepNeg?dLocal:-dLocal);
+ const lost=clipPoly(playerPoly,keepNeg?-nx:nx,keepNeg?-ny:ny,keepNeg?-dLocal:dLocal);
+ if(kept.length<3||lost.length<3)return{hit:false,near:0};
+ const coreHit=Math.abs(coreVal)<CORE.r;
+ pieces.push({poly:lost,x:G.px,y:PLAYER_Y,z:0,vx:(keepNeg?1:-1)*(1.2+Math.random()),vy:2.2,vz:1.5,rot:0,vr:(keepNeg?-1:1)*4});
+ if(pieces.length>12)pieces.shift();
+ playerPoly=kept;
+ return{hit:true,coreHit,lostArea:area(lost)};}
+
+/* ---------- Spielzustand ---------- */
+const PLAYER_Y=.78,PATH_HALF=2.1,TOTAL=100;
+const G={state:"start",dist:0,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
+ attack:null,nextAttack:2.2,attackIdx:0,shake:0,hurt:0,takedownT:0,slowmo:0,sound:localStorage.getItem("dgs-sound")!=="0"};
+/* Angriffsfolge: Winkel, Versatz, Name. Sichere Spur immer vorhanden (Weg -2.1..2.1). */
+const PATTERN=[
+ {ang:0,off:-1.25,name:"Kralle links!"},{ang:0,off:1.25,name:"Kralle rechts!"},
+ {ang:.6,off:-.9,name:"Schräge Kralle!"},{ang:-.6,off:.9,name:"Schräge Kralle!"},
+ {ang:0,off:0,name:"Kralle in der Mitte!"},
+ {ang:.9,off:-1.1,name:"Steile Kralle!"},{ang:-.9,off:1.1,name:"Steile Kralle!"},
+ {ang:0,off:-1.5,double:1.5,name:"Doppel-Kralle — Mitte frei!"},
+ {ang:.5,off:0,name:"Diagonale durch die Mitte!"},
+ {ang:0,off:-.75,double:.85,name:"Engpass!"},
+ {ang:-.7,off:-.4,name:"Kreuz-Kralle!"},{ang:.7,off:.4,name:"Kreuz-Kralle!"},
+ {ang:0,off:1.1,name:"Kralle rechts!"},{ang:0,off:-1.1,name:"Kralle links!"},
+ {ang:.8,off:.2,name:"Letzte Kralle!"}];
+function resetGame(){resetPlayer();Object.assign(G,{dist:0,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
+ attack:null,nextAttack:2.4,attackIdx:0,shake:0,hurt:0,takedownT:0});
+ $("endCard").hidden=true;$("pauseCard").hidden=true;updateHud();}
+function popup(txt,col){const p=$("popup");p.textContent=txt;if(col)p.style.color=col;
+ p.animate([{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"scale(1.12)",offset:.25},{opacity:1,transform:"scale(1)",offset:.6},{opacity:0,transform:"scale(1)"}],{duration:950,easing:"ease-out"});}
+function updateHud(){$("score").textContent="Punkte: "+G.score;
+ $("combo").textContent="Combo: ×"+(1+Math.floor(G.combo/3))+(G.combo>0?" ("+G.combo+")":"");
+ $("bar").style.width=Math.min(100,G.dist)+"%";
+ const m=massPct();$("mass").style.width=m+"%";$("mass").style.background=m<40?"#ff4757":"#ff8fb5";
+ $("massLabel").textContent="Mallow: "+m+" % übrig";
+ $("goal").textContent=G.state==="takedown"?"Takedown!":"Erreiche den Raptor! · "+Math.max(0,Math.ceil(TOTAL-G.dist))+" m";}
+function beep(f,d=.12,type="sine",v=.15,slide=0){if(!G.sound)return;try{
+ G.ac=G.ac||new(window.AudioContext||window.webkitAudioContext)();if(G.ac.state==="suspended")G.ac.resume();
+ const o=G.ac.createOscillator(),g=G.ac.createGain();o.type=type;o.frequency.value=f;
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),G.ac.currentTime+d);
+ g.gain.setValueAtTime(v,G.ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,G.ac.currentTime+d);
+ o.connect(g).connect(G.ac.destination);o.start();o.stop(G.ac.currentTime+d);}catch(e){}}
+const sWarn=()=>beep(520,.18,"square",.05,420),sSlash=()=>beep(1400,.22,"sawtooth",.07,-1150),
+ sCut=()=>{beep(300,.25,"sawtooth",.16,-220);beep(90,.3,"sine",.2,-40);},
+ sNear=()=>beep(900,.1,"sine",.08,500),sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.14),i*130));},
+ sLose=()=>beep(220,.6,"triangle",.15,-140);
+if(navigator.vibrate)G.vib=ms=>{try{navigator.vibrate(ms);}catch(e){}};else G.vib=()=>{};
+
+/* ---------- Welt zeichnen (Urzeit) ---------- */
+const C={sky:hex("#87c5e8"),grass:hex("#3e7d3a"),grass2:hex("#356e33"),stone:hex("#9a958c"),
+ stone2:hex("#857f75"),trunk:hex("#6b4a2b"),leaf:hex("#2e6b34"),leaf2:hex("#3f8a3d"),
+ mallow:hex("#ffffff"),mallowSide:hex("#f3e9e4"),pink:hex("#ff8fb5"),pinkDeep:hex("#ff5c8a"),
+ black:hex("#1c1c22"),raptor:hex("#5d8a4a"),raptor2:hex("#4a7038"),belly:hex("#d9e6b8"),
+ claw:hex("#f5f0dc"),red:hex("#ff2e3e"),warn:hex("#ff4757"),rock:hex("#7d766b"),
+ volcano:hex("#6e6259"),lava:hex("#ff6b35"),bone:hex("#efe6cf")};
+function disc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+ tri([cx,cy,cz],[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,cz],[cx+Math.cos(a2)*r,cy+Math.sin(a2)*r,cz],col);}}
+function insidePoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+ const a=poly[i],b=poly[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins;}return ins;}
+function enemyZ(){return -46+G.dist*.40;} /* -46 → -6 */
+function drawPrism(poly,cx,cy,cz,depth,frontCol,sideCol,cutCol,wob=1,rotZ=0){
+ const P=poly.map(p=>{const q=rot([p.x*wob,p.y/wob,0],0,0,rotZ);return[cx+q[0],cy+q[1],cz];});
+ const F=P.map(p=>[p[0],p[1],cz+depth/2]),B=P.map(p=>[p[0],p[1],cz-depth/2]);
+ for(let i=1;i<P.length-1;i++){tri(F[0],F[i+1],F[i],frontCol);tri(B[0],B[i],B[i+1],sideCol);}
+ for(let i=0;i<P.length;i++){const j=(i+1)%P.length;
+  quad(B[i],B[j],F[j],F[i],poly[i].cut?cutCol:sideCol);}}
+function drawMallow(){
+ const wob=1+Math.sin(G.time*11)*.045*(G.state==="play"?1:.4);
+ const hurt=G.hurt>0;const mz=G.state==='takedown'?-Math.min(1,G.takedownT*1.6)*3.2:0;
+ const my=PLAYER_Y+(G.state==='takedown'?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:0);
+ drawPrism(playerPoly,G.px,my,mz,.62,hurt?hex("#fff0f4"):C.mallow,C.mallowSide,C.pink,wob);
+ /* Kern: rosa Herz-Kreis auf der Vorderseite */
+ disc(G.px+CORE.x-.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);disc(G.px+CORE.x+.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);tri([G.px+CORE.x-.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x+.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x,my+CORE.y-.17,mz+.34],C.pinkDeep);
+ disc(G.px+CORE.x-.07,my+CORE.y+.08,mz+.36,.03,hex("#ffffff"),8);
+ /* Gesicht */
+ const ey=my+.38,ex=.24;
+ if(G.state==="lose"){for(const s of[-1,1]){box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,.7);box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,-.7);}}
+ else{for(const s of[-1,1])if(insidePoly(playerPoly,s*ex,ey-PLAYER_Y))disc(G.px+s*ex,ey,mz+.34,.06,C.black,10);}
+ box(G.px,my-.38,mz+.34,.2,.045,.05,C.black,hurt?.25:0);
+ for(const s of[-1,1])if(insidePoly(playerPoly,s*.42,.08))disc(G.px+s*.42,my+.08,mz+.33,.09,hex("#ffc2d4"),10);
+ /* Füße */
+ const step=Math.sin(G.time*11)*.12;
+ box(G.px-.28,.07+Math.max(0,step)+(my-PLAYER_Y),mz+.05,.3,.14,.42,C.pinkDeep);
+ box(G.px+.28,.07+Math.max(0,-step)+(my-PLAYER_Y),mz+.05,.3,.14,.42,C.pinkDeep);
+ for(const pc of pieces)drawPrism(pc.poly,pc.x,pc.y,pc.z,.6,C.mallow,C.mallowSide,C.pink,1,pc.rot);}
+function drawRaptor(z,scale,fall,attackPose){
+ const bob=Math.sin(G.time*3.2)*.08,s=scale;
+ const gy=0,tilt=fall*1.35,lift=fall*.4;
+ const R=(x,y,zz)=>{const q=rot([x*s,y*s,zz*s],0,0,tilt);return[q[0],gy+lift+q[1],z+q[2]];};
+ const bx=(x,y,zz,sx,sy,sz,col,rz=0,rx=0)=>{const c=R(x,y,zz);box(c[0],c[1],c[2],sx*s,sy*s,sz*s,col,rz+tilt,rx);};
+ /* Beine + Füße mit Krallen */
+ for(const sd of[-1,1]){bx(sd*.55,.75,0,.42,1.5,.5,C.raptor2,sd*.12);
+  bx(sd*.62,.12,.35,.5,.24,1.0,C.raptor);
+  for(let i=-1;i<=1;i++)bx(sd*.62+i*.16,.1,.95,.11,.12,.4,C.claw);}
+ /* Körper, Bauch, Schwanz */
+ bx(0,1.95,-.1,1.7,1.9,1.15,C.raptor,.06);
+ bx(0,1.8,.42,1.15,1.5,.35,C.belly,.06);
+ bx(0,1.55,-1.5,.55,.55,2.2,C.raptor2,0,.5);
+ bx(0,1.15,-2.9,.3,.3,1.4,C.raptor2,0,.35);
+ /* Rückenstacheln */
+ for(let i=0;i<5;i++)bx(0,3.0-i*.16,.25-i*.42,.16,.55-i*.05,.3,C.raptor2,-.3);
+ /* Arme: Angriffspose hebt die Kralle */
+ const raise=attackPose?-.9:Math.sin(G.time*3.2)*.15;
+ for(const sd of[-1,1]){bx(sd*1.05,2.15,.35,.34,1.15,.34,C.raptor,sd*(.5+(sd>0?raise:0)));
+  for(let i=-1;i<=1;i++)bx(sd*1.45+i*.13,1.62+(sd>0?-raise*.7:0),.55,.1,.42,.1,C.claw,sd*.3);}
+ /* Kopf: Schnauze, Kiefer, Zähne, Augen */
+ bx(0,3.35,.25,1.25,1.0,1.15,C.raptor);
+ bx(0,3.12,.95,.95,.5,.85,C.raptor);
+ bx(0,2.78,.9,.85,.22,.8,C.raptor2,attackPose?.18:.04);
+ for(let i=-2;i<=2;i++){bx(i*.18,2.92,1.28,.09,.26,.09,C.claw);
+  bx(i*.18,2.86,1.28,.08,.18,.08,C.claw,Math.PI);}
+ for(const sd of[-1,1]){const e=R(sd*.38,3.62,.86);disc(e[0],e[1],e[2],.13*s,C.black,10);
+  const w=R(sd*.38,3.68,.9);disc(w[0],w[1],w[2],.045*s,hex("#ffffff"),8);
+  bx(sd*.4,3.85,.7,.42,.12,.3,C.raptor2,sd*-.35);}}
+function drawWorld(){
+ verts=[];
+ const ez=enemyZ(),prog=G.dist;
+ /* Himmel als große Fläche + Sonne + Vulkan + Berge */
+ quad([-60,-2,-90],[60,-2,-90],[60,45,-90],[-60,45,-90],C.sky);
+ disc(-16,13,-88,3.4,hex("#fff3b0"),20);
+ pyramid(20,0,-80,17,20,C.volcano);pyramid(20,15.5,-80,4.5,4.5,C.lava);
+ pyramid(-26,0,-78,13,13,hex("#5b7a52"));pyramid(34,0,-72,10,9,hex("#5b7a52"));
+ /* Boden */
+ quad([-40,0,12],[40,0,12],[40,0,-90],[-40,0,-90],C.grass);
+ /* Endlicher Steinweg: Platten bis zum Gegner, Ende sichtbar */
+ const slabLen=3,off=(prog*.55)%slabLen;
+ for(let i=0;i<22;i++){const z=6-i*slabLen+off;if(z<ez-2)continue;
+  box(0,-.05,z,PATH_HALF*2+.5,.2,slabLen-.18,i%2?C.stone:C.stone2);}
+ /* Wegränder */
+ box(-PATH_HALF-.35,.12,-20,.35,.35,58,C.rock);box(PATH_HALF+.35,.12,-20,.35,.35,58,C.rock);
+ /* Ziel-Plattform + Höhle hinter dem Gegner */
+ cyl(0,.02,ez,3.6,.22,C.stone2,18);
+ pyramid(0,0,ez-7,7.5,8.5,C.rock);pyramid(-5.5,0,ez-6,4,5,C.stone2);pyramid(5.5,0,ez-6,4,5.5,C.stone2);
+ disc(0,2.4,ez-4.6,2.3,C.black,18);
+ /* Bäume, Felsen, Knochen ziehen vorbei */
+ for(let i=0;i<16;i++){const seed=i*37.7;
+  let z=8-((i*7.3+prog*.55)%105);if(z<ez-4)z=ez-4-((i*13)%20);
+  for(const sd of[-1,1]){const x=sd*(4.6+((seed*sd)%3+3)%3);
+   if((i+(sd>0?1:0))%3===0){box(x,.5,z,1.1,1,1.1,C.rock,.4);box(x+.5,1.15,z,0.7,.6,.7,C.stone,-.3);}
+   else{cyl(x,1.1,z,.28,2.2,C.trunk,7);pyramid(x,2.0,z,1.5,2.6,i%2?C.leaf:C.leaf2);
+    pyramid(x,3.4,z,1.05,2.0,i%2?C.leaf2:C.leaf);}}}
+ for(let i=0;i<5;i++){const z=4-((i*19+prog*.55)%80);if(z<ez)continue;
+  box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,.8);box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,-.8);}
+ /* Gegner groß am Wegende */
+ const fall=G.state==="takedown"?Math.min(1,G.takedownT*1.6):0;
+ drawRaptor(ez,1.32,fall,!!(G.attack&&G.attack.phase==="warn"));
+ /* Warnlinie + Krallen-Schlag */
+ if(G.attack){const a=G.attack;
+  for(const off of[a.off,...(a.double!==undefined?[a.double]:[])]){
+   const nx=Math.cos(a.ang),ny=Math.sin(a.ang),tx=-ny,ty=nx;
+   const cx=nx*off,cy=ny*off;
+   if(a.phase==="warn"){const blink=Math.sin(G.time*18)>-0.2;
+    if(blink){const w=.09,L=2.3;
+     quad([cx-tx*L-nx*w,cy-ty*L-ny*w,-.6],[cx+tx*L-nx*w,cy+ty*L-ny*w,-.6],
+          [cx+tx*L+nx*w,cy+ty*L+ny*w,-.6],[cx-tx*L+nx*w,cy-ty*L+ny*w,-.6],C.warn);
+     box(cx,Math.max(.25,cy),-.6,.34,.34,.1,C.warn,.78);}}
+   else{const z=a.z,L=3.4,w=.16;
+    quad([cx-tx*L-nx*w,cy-ty*L-ny*w,z],[cx+tx*L-nx*w,cy+ty*L-ny*w,z],
+         [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],C.claw);
+    quad([cx-tx*L-nx*w*.45,cy-ty*L-ny*w*.45,z+.05],[cx+tx*L-nx*w*.45,cy+ty*L-ny*w*.45,z+.05],
+         [cx+tx*L+nx*w*.45,cy+ty*L+ny*w*.45,z+.05],[cx-tx*L+nx*w*.45,cy-ty*L+ny*w*.45,z+.05],C.red);}}}
+ drawMallow();
+ /* Rendern */
+ const asp=canvas.width/canvas.height;
+ const shakeX=G.shake>0?(Math.random()-.5)*G.shake*.5:0,shakeY=G.shake>0?(Math.random()-.5)*G.shake*.4:0;
+ const camZ=G.state==="takedown"?8.6:7.6,camY=G.state==="takedown"?3.4:3.1;
+ const m=matMul(matPersp(1.05,asp,.1,140),
+   matLook([G.px*.35+shakeX,camY+shakeY,camZ],[G.px*.25,1.25,-9],[0,1,0]));
+ gl.viewport(0,0,canvas.width,canvas.height);
+ gl.clearColor(.53,.77,.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.DEPTH_TEST);
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aC);
+ gl.vertexAttribPointer(aP,3,gl.FLOAT,false,24,0);
+ gl.vertexAttribPointer(aC,3,gl.FLOAT,false,24,12);
+ gl.uniformMatrix4fv(uM,false,m);
+ gl.drawArrays(gl.TRIANGLES,0,verts.length/6);}
+
+/* ---------- Ablauf ---------- */
+function startAttack(){const p=PATTERN[G.attackIdx%PATTERN.length];G.attackIdx++;
+ G.attack={...p,phase:"warn",t:0,z:enemyZ()+1.5};
+ $("warn").textContent="⚠ "+p.name;$("warn").style.opacity=1;sWarn();}
+function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin=9;
+ for(const off of[a.off,...(a.double!==undefined?[a.double]:[])]){
+  const r=applyCut(a.ang,off);
+  if(r.hit){anyHit=true;coreHit=coreHit||r.coreHit;}else nearMin=Math.min(nearMin,r.near);}
+ G.attack=null;$("warn").style.opacity=0;
+ if(anyHit){G.combo=0;G.shake=1;G.hurt=.45;sCut();G.vib(90);
+  const m=massPct();popup(coreHit?"KERN GETROFFEN!":"Abgeschnitten! "+m+" % übrig","#ff8fb5");
+  diag("Schnitt Masse "+m+" % Kern "+coreHit);
+  if(coreHit||m<25)return lose(coreHit?"Der Raptor hat deinen rosa Kern durchtrennt.":"Nur noch "+m+" % von dir übrig — zu wenig zum Weiterlaufen.");}
+ else{G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
+  const mult=1+Math.floor(G.combo/3);let pts=10*mult;
+  if(nearMin<.38){pts+=25*mult;popup("Knapp! +"+pts);sNear();G.vib(25);}
+  else if(G.combo%3===0)popup("Combo ×"+mult+"!");
+  G.score+=pts;}
+ updateHud();}
+function lose(reason){G.state="lose";sLose();G.vib(160);diag("Niederlage: "+reason);
+ $("endTitle").textContent="Zerschnitten!";
+ $("endStars").textContent="☆☆☆";
+ $("endText").innerHTML=reason+"<br><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Geschafft: <b>"+Math.floor(G.dist)+" von 100 m</b>";
+ $("againBtn").textContent="↻ Nochmal versuchen";
+ setTimeout(()=>{if(G.state==="lose")$("endCard").hidden=false;},900);updateHud();}
+function win(){G.state="end";const m=massPct();
+ const stars=m>=90?3:m>=60?2:1;G.score+=100+(m===100?250:0);
+ $("endTitle").textContent="BESIEGT!";
+ $("endStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+ $("endText").innerHTML="Der Raptor liegt! Mallow hat den Takedown geschafft.<br><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Mallow übrig: <b>"+m+" %</b>";
+ $("againBtn").textContent="↻ Nochmal spielen";
+ $("endCard").hidden=false;sWin();G.vib([60,40,120]);diag("Sieg Sterne "+stars+" Masse "+m);updateHud();}
+function step(dt){G.time+=dt;
+ G.shake=Math.max(0,G.shake-dt*3);G.hurt=Math.max(0,G.hurt-dt);
+ for(const pc of pieces){pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.z+=pc.vz*dt;pc.vy-=9*dt;pc.rot+=pc.vr*dt;}
+ pieces=pieces.filter(pc=>pc.y>-3);
+ if(G.state==="play"){
+  G.px+=(G.tx-G.px)*Math.min(1,dt*14);
+  G.dist+=dt*3.1; /* rund 32 Sekunden bis zum Gegner */
+  if(G.dist>=TOTAL){G.state="takedown";G.takedownT=0;G.attack=null;$("warn").style.opacity=0;popup("TAKEDOWN!");sSlash();}
+  else if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
+  else{const a=G.attack;a.t+=dt;
+   if(a.phase==="warn"&&a.t>=.95){a.phase="slash";a.t=0;sSlash();}
+   else if(a.phase==="slash"){a.z+=dt*26;if(a.z>=0)resolveAttack();
+    if(G.state==="play"&&!G.attack)G.nextAttack=Math.max(1.15,1.9-G.dist*.006);}}
+  updateHud();}
+ else if(G.state==="takedown"){G.takedownT+=dt;
+  G.px+=(0-G.px)*Math.min(1,dt*5);
+  if(G.takedownT>.55&&!G.tdHit){G.tdHit=true;G.shake=1.2;sCut();G.vib(120);popup("BESIEGT!");}
+  if(G.takedownT>1.9){G.tdHit=false;win();}}}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);
+ let dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!G.freeze&&(G.state==="play"||G.state==="takedown"||G.state==="lose"))step(dt);
+ else G.time+=dt;
+ drawWorld();}
+function resize(){const d=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=innerWidth*d;canvas.height=innerHeight*d;}
+addEventListener("resize",resize);resize();
+/* Steuerung: relativ ziehen, Finger verdeckt Mallow nicht */
+let drag=null;
+canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,tx:G.tx};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;
+ G.tx=Math.max(-PATH_HALF+.55,Math.min(PATH_HALF-.55,drag.tx+(e.clientX-drag.x)/innerWidth*4.6));});
+for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>drag=null);
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")G.tx=Math.max(-PATH_HALF+.55,G.tx-.5);
+ if(e.key==="ArrowRight")G.tx=Math.min(PATH_HALF-.55,G.tx+.5);});
+function play(){resetGame();$("startCard").hidden=true;G.state="play";beep(660,.12,"triangle",.1);}
+$("playBtn").onclick=play;
+$("againBtn").onclick=play;
+$("restartBtn").onclick=()=>{if(G.state!=="start")play();};
+$("pauseRestartBtn").onclick=play;
+$("pauseBtn").onclick=()=>{if(G.state==="play"){G.state="pause";$("pauseCard").hidden=false;}};
+$("resumeBtn").onclick=()=>{if(G.state==="pause"){G.state="play";$("pauseCard").hidden=true;last=performance.now();}};
+function soundLabel(){$("soundBtn").textContent=G.sound?"🔊 Ton an":"🔇 Ton aus";}
+$("soundBtn").onclick=()=>{G.sound=!G.sound;localStorage.setItem("dgs-sound",G.sound?"1":"0");soundLabel();if(G.sound)beep(660,.1);};
+soundLabel();
+$("supportBtn").onclick=()=>{let log="";try{log=JSON.parse(localStorage.getItem("dgs-diag")||"[]").join("\n");}catch(e){}
+ const body=encodeURIComponent("Hallo,\n\nich habe einen Fehler in Don't Get Sliced! gefunden:\n\n[Bitte kurz beschreiben]\n\nVersion: "+VERSION+"\nGerät: "+navigator.userAgent.slice(0,120)+"\nDiagnose (nur lokal gespeichert):\n"+log.slice(-1200));
+ location.href="mailto:appforge.studio.eu@gmail.com?subject="+encodeURIComponent("Fehlerbericht Don't Get Sliced!")+"&body="+body;};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.state==="play"){
+ G.state="pause";$("pauseCard").hidden=false;diag("Pause durch App-Wechsel");}});
+updateHud();
+/* Demo-Zustände für Screenshots: ?demo=start|play|warn|hit|takedown */
+const demo=new URLSearchParams(location.search).get("demo");
+if(demo&&demo!=="start"){$("startCard").hidden=true;G.state="play";G.freeze=true;
+ if(demo==="play"){G.dist=38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
+ if(demo==="warn"){G.dist=55;G.px=.8;G.tx=.8;startAttack();}
+ if(demo==="hit"){G.dist=62;G.px=.25;G.tx=.25;G.score=210;G.combo=0;
+  applyCut(.55,.95);pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
+ if(demo==="takedown"){G.dist=100;G.state="takedown";G.takedownT=1.0;G.tdHit=true;}
+ updateHud();}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
