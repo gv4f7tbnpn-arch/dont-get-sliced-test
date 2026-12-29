@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b8dc;font-family:In
 #bar{height:100%;width:0%;background:linear-gradient(90deg,#ffe45c,#ff7b39);border-radius:999px;transition:width .12s linear}
 #massWrap,#massLabel{display:none}
 #popup{position:fixed;left:0;right:0;top:31%;text-align:center;font-size:clamp(28px,9vw,42px);padding:0 16px;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
-#warn{position:fixed;left:44%;transform:translateX(-50%);top:19%;max-width:74vw;text-align:center;font-size:13px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(220,30,50,.88);border-radius:999px;padding:8px 14px;box-shadow:0 10px 28px rgba(180,0,30,.35);opacity:0;pointer-events:none;z-index:6;white-space:nowrap}
+#warn{position:fixed;left:44%;transform:translateX(-50%);top:19%;max-width:74vw;text-align:center;font-size:13px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(122,44,26,.92);border-radius:999px;padding:8px 14px;box-shadow:0 10px 28px rgba(80,40,16,.4);opacity:0;pointer-events:none;z-index:6;white-space:nowrap}
 .controls{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;flex-direction:column;gap:8px;z-index:7}
 button{font:inherit;font-weight:950;border:0;border-radius:999px;padding:15px 24px;font-size:18px;background:linear-gradient(180deg,#ffe45c,#ffb52e);color:#382300;box-shadow:0 6px 0 #c47b00,0 16px 34px rgba(0,0,0,.28);cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #c47b00}
@@ -287,12 +287,12 @@ const ENEMIES=[
    [[0,"claw","Titanen-Kralle links!"],[1,"claw","Titanen-Kralle rechts!"],[4,"bite","Titanen-Biss!"],
     [2,"tail","Titanen-Schwanz!"],[3,"tail","Titanen-Schwanz!"],[7,"claw","Doppel-Kralle — Mitte frei!"],
     [8,"bite","Biss-Diagonale!"],[10,"claw","Krallen-Kreuz!"]],
-   [[0,"lava","Lava-Strahl links!"],[1,"lava","Lava-Strahl rechts!"],[4,"lava","Lava in der Mitte!"],
+   [[0,"lava","Lava-Brocken links!"],[1,"lava","Lava-Brocken rechts!"],[4,"lava","Lava in der Mitte!"],
     [2,"wing","Feuerflügel!"],[3,"wing","Feuerflügel!"],[7,"lava","Lava links und rechts — Mitte frei!"],
     [9,"lava","Lava-Engpass!"],[17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"lava","Lava-Kreuz!"],[11,"spike","Glut-Stachel!"]],
    [[9,"lava","Lava-Engpass!"],[8,"bite","Titanen-Biss-Diagonale!"],[7,"lava","Lava überall — Mitte frei!"],
     [10,"claw","Krallen-Kreuz!"],[11,"lava","Lava-Kreuz!"],[4,"roar","Titanen-Brüllen!"],
-    [17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"claw","Titanen-Kreuz!"],[18,"lava","Lava-Doppel-Diagonale!",.12],[14,"lava","Letzter Lava-Strahl!"],[15,"bite","Letzter Titanen-Biss!"]]]}
+    [17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"claw","Titanen-Kreuz!"],[18,"lava","Lava-Doppel-Diagonale!",.12],[14,"lava","Letzte Lava-Brocken!"],[15,"bite","Letzter Titanen-Biss!"]]]}
 ];
 /*QA-DATA-END*/
 
@@ -361,7 +361,7 @@ function beep(f,d=.12,type="sine",v=.15,slide=0){if(!G.sound)return;try{
  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),G.ac.currentTime+d);
  g.gain.setValueAtTime(v,G.ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,G.ac.currentTime+d);
  o.connect(g).connect(G.ac.destination);o.start();o.stop(G.ac.currentTime+d);}catch(e){}}
-const sWarn=()=>beep(520,.18,"square",.05,420),sSlash=()=>beep(1400,.22,"sawtooth",.07,-1150),
+const sWarn=()=>beep(520,.18,"square",.05,420),sSlash=()=>beep(620,.2,"sawtooth",.06,-460),
  sCut=()=>{beep(300,.25,"sawtooth",.16,-220);beep(90,.3,"sine",.2,-40);},
  sNear=()=>beep(900,.1,"sine",.08,500),
  sRoar=()=>{beep(110,.7,"sawtooth",.18,60);beep(75,.8,"square",.12,30);},
@@ -514,39 +514,98 @@ function drawEnemy(z,fall,pose){
   teeth(hy-.32,.62,.13,1,.2);
  }}
 
-/* Angriffs-Optik je Art; die Schnittlinie bleibt immer rot und exakt lesbar */
-const ASTYLE={claw:["#f5f0dc",.13],horn:["#f7ead0",.16],spike:["#f7ead0",.15],wing:["#cdbcf0",.3],
- beak:["#f0a03c",.15],bite:["#ffffff",.1],paw:["#b56f2a",.26],tail:["#6e9a52",.22],
- club:["#5a4a34",.25],ram:["#9aa7ba",.28],tusk:["#f7ead0",.15],trunk:["#7a5c42",.23],
- stomp:["#8a6a4a",.3],leg:["#2c7a92",.13],roar:["#ffd23f",.2],lava:["#ff6b35",.26]};
+/* Angriffs-Optik je Art — Welt 1 Urzeit: physische Hiebe, keine Leucht-Linien.
+   Design-Regel (Constantin, 29.12.2026): Leucht-Optik nur in
+   Gegenwart/Zukunft/Alien; alle anderen Zeitalter greifen zeitalterpassend an
+   (Urzeit Kralle/Staub/Lava, Ägypten Klingen/Sand, Mittelalter Schwerter/Pfeile,
+   Piraten Kanonen/Säbel, Wilder Westen Kugeln/Peitsche).
+   Vereinfacht statt mehr Details: Die Warnung ist ein dunkler Schattenstreifen
+   am Boden exakt auf der Schnittlinie plus wenige rote Warn-Dreiecke.
+   Keine vertikalen Stabsegmente — die wirkten wie ein Holzzaun und waren
+   schlechter lesbar. Der Hieb selbst ist eine klare physische Form. */
+const ASTYLE={claw:["#f5f0dc",.13],horn:["#e8dcc0",.16],spike:["#e8dcc0",.15],wing:["#c9b18a",.3],
+ beak:["#e8a04c",.15],bite:["#ffffff",.1],paw:["#c98a4a",.26],tail:["#8a9a5a",.22],
+ club:["#6e5a40",.25],ram:["#a8a294",.28],tusk:["#f2e8d0",.15],trunk:["#8a6c4e",.23],
+ stomp:["#9a7a52",.3],leg:["#7a9a8a",.13],roar:["#d8c9a0",.2],lava:["#ff6b35",.26]};
+const DUST=hex("#c9b088"),DUST2=hex("#a98f66"),SHADOW=hex("#4a3826"),SCRATCH=hex("#5d4128"),
+ BONE=hex("#f7efdb"),BONESH=hex("#d8c9a8"),ROCKD=hex("#3d2c2c"),EMBER=hex("#ffb03a"),
+ STRIP=hex("#57402c"); /* dunkler Schatten, farblich mit dem Erdpfad vermischt = halbtransparent */
 function lineQuad(cx,cy,z,nx,ny,w,L,col){const tx=-ny,ty=nx;
  quad([cx-tx*L-nx*w,cy-ty*L-ny*w,z],[cx+tx*L-nx*w,cy+ty*L-ny*w,z],
       [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],col);}
+/* Warnung: EIN dunkler Schattenstreifen am Boden, exakt dort, wo die
+   Schnittlinie den Boden trifft (x = off/nx), dazu drei rote Dreiecke,
+   die auf Mallow zeigen. Sonst nichts — in 0,3 s lesbar. */
+function warnStrip(ang,off){
+ const nx=Math.cos(ang);
+ const gx=Math.max(-2.6,Math.min(2.6,Math.abs(nx)>.25?off/nx:(off>=0?2.6:-2.6)));
+ const w=.17+Math.sin(G.time*14)*.02;
+ quad([gx-w,.13,1.0],[gx+w,.13,1.0],[gx+w,.13,-3.8],[gx-w,.13,-3.8],STRIP);
+ for(const z of[-.85,-2.15])
+  tri([gx-.17,.145,z-.2],[gx+.17,.145,z-.2],[gx,.145,z+.24],C.warn);
+ /* Zwei rote Dreiecke direkt auf der Schnittlinie, Spitzen zur Mitte:
+    so bleibt auch eine Diagonale/ein Kreuz exakt lesbar. */
+ const ny=Math.sin(ang),tx=-ny,ty=nx;
+ let cx=nx*off,cy=ny*off;const t0=tx*(0-cx)+ty*(PLAYER_Y-cy);cx+=tx*t0;cy+=ty*t0;
+ for(const e of[-1,1])
+  tri([cx+tx*e*.34,cy+ty*e*.34,.55],
+      [cx+tx*e*.66+nx*.16,cy+ty*e*.66+ny*.16,.55],
+      [cx+tx*e*.66-nx*.16,cy+ty*e*.66-ny*.16,.55],C.warn);}
+/* Kralle/Pranke: drei helle, gebogene Kratzbögen mit dunkler Schattenkante */
+function clawArcs(cx,cy,z,nx,ny,L){
+ const tx=-ny,ty=nx;
+ for(const off of[-.2,0,.2])for(const[dw,col,dz]of[[.068,SCRATCH,-.015],[.05,BONE,0]]){
+  let prev=null;
+  for(let i=0;i<=10;i++){const t=-L+2*L*i/10;
+   const bow=.24*(1-(t/L)*(t/L)),o=off+bow-(col===SCRATCH?.025:0);
+   const w=dw*(1-.55*Math.abs(t)/L);
+   const px=cx+tx*t+nx*o,py=cy+ty*t+ny*o;
+   const cur=[[px-nx*w,py-ny*w,z+dz],[px+nx*w,py+ny*w,z+dz]];
+   if(prev)quad(prev[0],prev[1],cur[1],cur[0],col);
+   prev=cur;}}}
+/* Horn/Stoßzahn/Stachel/Schnabel/Bein: EIN Knochen-Stoß, Spitze nach unten */
+function boneThrust(cx,cy,z,nx,ny,L,col){
+ let tx=-ny,ty=nx;if(ty>0){tx=-tx;ty=-ty;}
+ const P=(t,o)=>[cx+tx*t+nx*o,cy+ty*t+ny*o,z];
+ const pts=[P(L,0),P(L*.25,.14),P(-L*.9,.2),P(-L*.9,-.2),P(L*.25,-.14)];
+ for(let i=1;i<pts.length-1;i++)tri(pts[0],pts[i],pts[i+1],col);
+ tri(P(L*.8,0),P(-L*.6,.09),P(-L*.6,-.09),BONESH);}
+/* Biss: zwei Zahnreihen, wenige große Zähne, dunkler Kiefer dazwischen */
+function teethBand(cx,cy,z,nx,ny,L){
+ const tx=-ny,ty=nx;
+ lineQuad(cx,cy,z-.02,nx,ny,.22,L,SHADOW);
+ for(const sd of[-1,1])for(let t=-L+(sd>0?.22:0);t<L;t+=.44){
+  tri([cx+tx*t+nx*.22*sd,cy+ty*t+ny*.22*sd,z],
+      [cx+tx*(t+.34)+nx*.22*sd,cy+ty*(t+.34)+ny*.22*sd,z],
+      [cx+tx*(t+.17)+nx*.06*sd,cy+ty*(t+.17)+ny*.06*sd,z],BONE);}}
+/* Schwanz/Keule/Ramme/Rüssel/Stampfer/Flügel/Brüllen: breite Staubwolke,
+   wenige große Scheiben statt vieler kleiner */
+function dustCloud(cx,cy,z,nx,ny,L){
+ const tx=-ny,ty=nx;
+ for(let i=0;i<5;i++){const t=-L+L*i/2,o=(i%2?.09:-.09);
+  disc(cx+tx*t+nx*o,cy+ty*t+ny*o,z,.32+(i%2?.05:0),i%2?DUST:DUST2,11);}}
+/* Lava: wenige große Brocken mit Glut-Kern, keine Linie */
+function lavaChunks(cx,cy,z,nx,ny,L){
+ const tx=-ny,ty=nx;
+ for(const[t,r,o]of[[-.78,.3,.06],[-.26,.37,-.08],[.26,.34,.08],[.78,.29,-.05]]){
+  const px=cx+tx*t*L+nx*o,py=cy+ty*t*L+ny*o;
+  disc(px,py,z,r,ROCKD,9);
+  disc(px,py,z+.03,r*.52,C.lava,8);
+  disc(px+nx*.08,py+ny*.08,z+.05,r*.24,EMBER,7);}}
 function drawAttack(){
- if(!G.attack)return;const a=G.attack,[colHex,width]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
+ if(!G.attack)return;const a=G.attack,[colHex]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
+ if(a.phase==="warn"){for(const[ang,off]of a.lines)warnStrip(ang,off);return;}
+ /* Physischer Hieb: eine klare Form fliegt auf Mallow zu */
+ const z=a.z,L=1.08;
  for(const[ang,off]of a.lines){
-  const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx,cx=nx*off,cy=ny*off;
-  if(a.phase==="warn"){
-   const pulse=1+Math.sin(G.time*16)*.18;
-   lineQuad(cx,cy,.48,nx,ny,width*.8,2.6,col);
-   lineQuad(cx,cy,.5,nx,ny,.17*pulse,2.6,C.warn);
-   lineQuad(cx,cy,.52,nx,ny,.055,2.6,hex("#ffffff"));
-   for(const e of[-1,1])tri([cx+tx*2.6*e-nx*.3,cy+ty*2.6*e-ny*.3,.5],
-     [cx+tx*2.6*e+nx*.3,cy+ty*2.6*e+ny*.3,.5],
-     [cx+tx*2.05*e,cy+ty*2.05*e,.5],C.warn);
-   quad([cx-nx*.14,.05,1.6],[cx+nx*.14,.05,1.6],[cx+nx*.14,.05,-3.4],[cx-nx*.14,.05,-3.4],C.warn);}
-  else{
-   const z=a.z,L=3.4;
-   if(a.type==="bite"){for(const d of[-.22,.22])lineQuad(cx+nx*d,cy+ny*d,z,nx,ny,width,L,col);}
-   else lineQuad(cx,cy,z,nx,ny,width,L,col);
-   lineQuad(cx,cy,z+.05,nx,ny,.07,L,C.red);
-   if(["spike","horn","beak","tusk"].includes(a.type))
-    for(let t=-2.4;t<=2.4;t+=.8)tri([cx+tx*t-nx*.16,cy+ty*t-ny*.16,z+.06],
-      [cx+tx*t+nx*.16,cy+ty*t+ny*.16,z+.06],[cx+tx*(t+.55),cy+ty*(t+.55),z+.06],col);
-   if(a.type==="lava")for(let t=-2.6;t<=2.6;t+=.65)disc(cx+tx*t,cy+ty*t,z+.07,.17,C.lava,10);
-   if(a.type==="roar")for(let t=-2.2;t<=2.2;t+=1.1)disc(cx+tx*t,cy+ty*t,z+.07,.3,col,14);
-   if(a.type==="paw"||a.type==="stomp")for(let i2=-1;i2<=1;i2++)
-    disc(cx+tx*i2*.42+nx*.3,cy+ty*i2*.42+ny*.3,z+.07,.16,col,10);}}}
+  const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx;
+  let cx=nx*off,cy=ny*off;
+  const t0=tx*(0-cx)+ty*(PLAYER_Y-cy);cx+=tx*t0;cy+=ty*t0; /* Form auf Mallows Höhe zentriert */
+  if(a.type==="lava")lavaChunks(cx,cy,z,nx,ny,L);
+  else if(a.type==="bite")teethBand(cx,cy,z,nx,ny,L);
+  else if(a.type==="claw"||a.type==="paw")clawArcs(cx,cy,z,nx,ny,L);
+  else if(["horn","spike","beak","tusk","leg"].includes(a.type))boneThrust(cx,cy,z,nx,ny,L,col);
+  else dustCloud(cx,cy,z,nx,ny,L);}}
 function drawWorld(){
  verts=[];const e=enemy(),ez=enemyZ(),prog=G.dist/G.total*100;
  quad([-60,-2,-90],[60,-2,-90],[60,45,-90],[-60,45,-90],hex(e.sky));
@@ -611,6 +670,12 @@ function startAttack(){const list=attackList(),[gi,type,name,chain]=list[G.attac
  G.attack={lines,type,name,chain,phase:"warn",t:0,z:-5.5};
  $("warn").textContent="⚠ "+name;$("warn").style.opacity=1;sWarn();
  if(type==="roar"||type==="lava")sRoar();}
+/* Staub beim physischen Hieb (nur Optik): Erd-/Sandpartikel entlang der Linie */
+function spawnDust(a){for(const[ang,off]of a.lines){const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx;
+ for(let i=0;i<7;i++){const t=(Math.random()-.5)*3.6;
+  particles.push({x:nx*off+tx*t,y:ny*off+ty*t,z:-1.2,vx:(Math.random()-.5)*1.6,vy:.4+Math.random()*1.4,
+   vz:2.2+Math.random()*1.6,life:.5+Math.random()*.3,size:.035+Math.random()*.035,
+   col:a.type==="lava"?(i%3?C.lava:EMBER):(i%2?DUST:DUST2)});}}}
 function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin=9;
  for(const[ang,off]of a.lines){
   const r=applyCut(ang,off);
@@ -674,7 +739,7 @@ function step(dt){G.time+=dt;
      diag("Boss-Phase "+ph);}}
    if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
    else{const a=G.attack;a.t+=dt;
-    if(a.phase==="warn"&&a.t>=warnTime()){a.phase="slash";a.t=0;sSlash();}
+    if(a.phase==="warn"&&a.t>=warnTime()){a.phase="slash";a.t=0;sSlash();spawnDust(a);}
     else if(a.phase==="slash"){a.z+=dt*34;if(a.z>=0){const chain=a.chain;resolveAttack();
       if(G.state==="play")G.nextAttack=attackGap(chain);}}}}
   updateHud();}
@@ -739,10 +804,13 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
  else if(DEMO!=="select"){$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.state="play";G.freeze=true;
   if(DEMO==="play"){G.dist=G.total*.38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
   if(DEMO==="boss"){G.dist=G.total*.55;G.phase=2;G.px=.6;G.tx=.6;G.score=640;G.combo=7;}
-  if(DEMO==="warn"){G.dist=G.total*.55;if(enemy().boss)G.phase=2;G.px=.9;G.tx=.9;G.time=0;
-   const want=parseInt(PARAMS.get("atk")||"0",10);
-   if(want>0){const list=attackList();G.attackIdx=Math.max(0,list.findIndex(a=>a[0]===want));}
-   startAttack();}
+  if(DEMO==="warn"||DEMO==="slash"){G.dist=G.total*.55;if(enemy().boss)G.phase=2;G.px=.9;G.tx=.9;G.time=0;
+   const want=parseInt(PARAMS.get("atk")||"0",10),wantType=PARAMS.get("type");
+   const list=attackList();
+   if(wantType)G.attackIdx=Math.max(0,list.findIndex(a=>a[1]===wantType));
+   else if(want>0)G.attackIdx=Math.max(0,list.findIndex(a=>a[0]===want));
+   startAttack();
+   if(DEMO==="slash"){G.attack.phase="slash";G.attack.z=-1.6;spawnDust(G.attack);}}
   if(DEMO==="hit"){G.dist=G.total*.62;G.px=.25;G.tx=.25;G.score=210;
    applyCut(.55,.95);if(pieces[0]){pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;}
    G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
