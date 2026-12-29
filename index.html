@@ -16,8 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b8dc;font-family:In
 #barWrap{height:7px;background:rgba(0,0,0,.38);border-radius:999px;margin:7px 34px 0;overflow:hidden}
 #bar{height:100%;width:0%;background:linear-gradient(90deg,#ffe45c,#ff7b39);border-radius:999px;transition:width .12s linear}
 #massWrap,#massLabel{display:none}
-#popup{position:fixed;left:0;right:0;top:31%;text-align:center;font-size:clamp(28px,9vw,42px);padding:0 16px;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
-#warn{position:fixed;left:44%;transform:translateX(-50%);top:19%;max-width:74vw;text-align:center;font-size:13px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(122,44,26,.92);border-radius:999px;padding:8px 14px;box-shadow:0 10px 28px rgba(80,40,16,.4);opacity:0;pointer-events:none;z-index:6;white-space:nowrap}
+#popup{position:fixed;left:24px;right:24px;top:27%;text-align:center;font-size:clamp(19px,5.6vw,27px);padding:0;overflow-wrap:break-word;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
 .controls{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;flex-direction:column;gap:8px;z-index:7}
 button{font:inherit;font-weight:950;border:0;border-radius:999px;padding:15px 24px;font-size:18px;background:linear-gradient(180deg,#ffe45c,#ffb52e);color:#382300;box-shadow:0 6px 0 #c47b00,0 16px 34px rgba(0,0,0,.28);cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #c47b00}
@@ -47,8 +46,10 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 #playBtn{font-size:22px;padding:18px 24px;text-transform:uppercase;letter-spacing:.03em}
 #selectHint{min-height:18px;font-size:13px;font-weight:850;color:#ffb3ba}
 .stars{font-size:46px;letter-spacing:7px;color:#ffd23f}
-#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;font-weight:950;font-size:15px;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.55);z-index:5;pointer-events:none}
-#hint b{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(8,20,28,.5);backdrop-filter:blur(8px)}
+#tutorial{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);text-align:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .45s}
+#tutorial .finger{display:block;font-size:44px;animation:tutSwipe 1.15s ease-in-out infinite alternate;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+#tutorial .tutText{display:inline-block;margin-top:4px;padding:7px 14px;border-radius:999px;background:rgba(8,20,28,.55);backdrop-filter:blur(8px);font-weight:950;font-size:14px;letter-spacing:.03em}
+@keyframes tutSwipe{from{transform:translateX(-52px) rotate(-8deg)}to{transform:translateX(52px) rotate(8deg)}}
 /* Menü wie große Hype-Spiele: Hero-Szene (Canvas) oben, Karten unten */
 #startCard{background:linear-gradient(180deg,rgba(5,20,30,.18) 0%,rgba(5,20,30,0) 34%,rgba(5,20,30,.55) 62%,rgba(5,20,30,.78) 100%);flex-direction:column;justify-content:flex-end}
 #menuTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
@@ -87,9 +88,8 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
   <div id="massWrap"><div id="mass"></div></div>
   <div id="massLabel">Mallow: 100 % übrig</div>
 </div>
-<div id="warn">⚠ Achtung!</div>
 <div id="popup"></div>
-<div id="hint"><b>◀ &nbsp;ziehen&nbsp; ▶</b></div>
+<div id="tutorial"><span class="finger">👆</span><span class="tutText">◀ ziehen ▶</span></div>
 <div class="controls">
   <button class="small" id="pauseBtn" aria-label="Pause">Ⅱ</button>
   <button class="small" id="restartBtn" aria-label="Neustart">↻</button>
@@ -156,7 +156,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 const $=id=>document.getElementById(id);
 const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
 if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
-const VERSION="Welt 1 Urzeit · Rhodium-und-Gold-Update";
+const VERSION="Welt 1 Urzeit · v10 ohne Warnbanner";
 const PARAMS=new URLSearchParams(location.search), DEMO=PARAMS.get("demo");
 function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
 diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
@@ -260,7 +260,7 @@ const GEO=[
  {lines:[[.65,-.9],[-.65,.9]]},           /* 21 Kreuz breit */
  {lines:[[.55,-1.2],[-.55,1.2]]}];        /* 22 V-Form */
 /* Welt 1 Urzeit: 10 Gegner nacheinander, Nr. 10 ist der Boss mit 3 Phasen.
-   atk-Eintrag: [Geometrie-Index, Angriffsart, Warntext, Ketten-Pause?]. Rhodium gibt es nur nach dem Bossfight, Gold nach jeder geschafften Mission. */
+   atk-Eintrag: [Geometrie-Index, Angriffsart, interner Name (wird nie angezeigt), Ketten-Pause?]. Rhodium gibt es nur nach dem Bossfight, Gold nach jeder geschafften Mission. */
 const ENEMIES=[
  {name:"Raptor",sub:"Schnelle Krallen",desc:"Weiche den Krallen aus: links, rechts, schräg und als Doppel-Kralle.",
   kind:"biped",scale:1.32,dist:100,dur:30,warn:0.82,reward:0,
@@ -369,7 +369,7 @@ const FINALE=[
    werden um sie herum gebaut und danach gegen Mallows echtes Polygon
    nachgerechnet (sichere Breite + erreichbarer Anteil). Passt es nicht,
    wird neu gewürfelt. KEINE Vorschau-Linien (v9, Abgrenzung): Der Telegraph
-   ist die Windup-Pose des Gegners plus Warntext mit der sicheren Spur,
+   ist allein die Windup-Pose des Gegners plus Sound (v10: kein Warntext),
    der starke eigene Angriff fliegt sichtbar vom Gegner exakt dorthin. */
 /*QA-RANDOM-START*/
 const RND_PY=.78,RND_PX=2.4; /* Mallows Höhe und Bewegungsraum ±2,40 (breites Feld) */
@@ -461,8 +461,9 @@ function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null
   return{unlocked:Math.min(10,Math.max(1,s.unlocked|0||1)),
   stars:Array.from({length:10},(_,i)=>Math.min(3,Math.max(0,s.stars[i]|0))),
   rhodium:Math.max(0,(s.rhodium!==undefined?s.rhodium:oldPremium)|0),
-  gold:Math.max(0,(s.gold!==undefined?s.gold:oldMission)|0),worldDone:!!s.worldDone};}}catch(e){}
- return{unlocked:1,stars:Array(10).fill(0),rhodium:0,gold:0,worldDone:false};}
+  gold:Math.max(0,(s.gold!==undefined?s.gold:oldMission)|0),worldDone:!!s.worldDone,
+  tutorialDone:s.tutorialDone!==undefined?!!s.tutorialDone:(s.unlocked>1||s.stars.some(v=>v>0))};}}catch(e){}
+ return{unlocked:1,stars:Array(10).fill(0),rhodium:0,gold:0,worldDone:false,tutorialDone:false};}
 /*QA-SAVE-END*/
 /* Gold-Belohnung: Basis 10 + Restmasse-Bonus (ab 80 % +10, 100 % +20)
    + 5 je Stern. Wiederholung gibt die Hälfte (aufgerundet), damit der leichteste
@@ -473,7 +474,7 @@ function goldReward(mass,stars,first,won){if(!won)return 0;
  return first?total:Math.ceil(total/2);}
 /*QA-CURRENCY-END*/
 let SAVE=loadSave();
-if(DEMO==="select")SAVE={unlocked:4,stars:[3,2,1,0,0,0,0,0,0,0],rhodium:145,gold:320,worldDone:false};
+if(DEMO==="select")SAVE={unlocked:4,stars:[3,2,1,0,0,0,0,0,0,0],rhodium:145,gold:320,worldDone:false,tutorialDone:true};
 function persist(){if(DEMO)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
 
 /* ---------- Spielzustand ---------- */
@@ -501,7 +502,7 @@ function attackGap(chain){
 function resetGame(){resetPlayer();const e=enemy();
  Object.assign(G,{dist:0,total:e.dist,px:0,tx:0,score:0,combo:0,bestCombo:0,lastLines:null,
   attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,lastType:null,lastGi:-1,finale:0,finaleDone:false,finaleQueue:[]});
- $("endCard").hidden=true;$("pauseCard").hidden=true;$("warn").style.opacity=0;updateHud();}
+ $("endCard").hidden=true;$("pauseCard").hidden=true;updateHud();}
 function popup(txt,col){const p=$("popup");p.textContent=txt;p.style.color=col||"#ffd23f";
  p.animate([{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"scale(1.12)",offset:.25},{opacity:1,transform:"scale(1)",offset:.6},{opacity:0,transform:"scale(1)"}],{duration:1100,easing:"ease-out"});}
 function updateHud(){const e=enemy();
@@ -513,7 +514,7 @@ function updateHud(){const e=enemy();
  $("massLabel").textContent="Mallow: "+m+" % übrig";$("massPill").textContent=m+" %";$("massPill").style.color=m<40?"#ff8a96":"#ffd7e6";
  $("goal").textContent=G.state==="takedown"?"Takedown!":
   (e.boss?"👑 BOSS: ":"Gegner "+(G.enemyIdx+1)+"/10: ")+e.name+" · "+Math.max(0,Math.ceil(G.total-G.dist))+" m";
- $("hint").style.visibility=G.state==="play"?"visible":"hidden";}
+}
 function beep(f,d=.12,type="sine",v=.15,slide=0){if(!G.sound)return;try{
  G.ac=G.ac||new(window.AudioContext||window.webkitAudioContext)();if(G.ac.state==="suspended")G.ac.resume();
  const o=G.ac.createOscillator(),g=G.ac.createGain();o.type=type;o.frequency.value=f;
@@ -1022,11 +1023,10 @@ function startAttack(){const list=attackList();
  const diff=G.enemyIdx+(enemy().boss?G.phase:0);
  const gen=genAttackLines(gi,G.px,warn+FLIGHT_TIME,gameRng,G.lastLines,diff);
  G.lastLines=gen.lines;
- /* Warntext an die echte Lage anpassen: Wo ist die sichere Spur? */
- const base=name.split("—")[0].replace(/\s+(links|rechts|in der Mitte)!?$/,"").replace(/!$/,"").trim();
- const spur=gen.safeCx<-0.65?"Spur links!":gen.safeCx>0.65?"Spur rechts!":"Spur in der Mitte!";
- G.attack={lines:gen.lines,type,name:base+" — "+spur,chain,phase:"warn",t:0,z:enemyZ(),warn,safeCx:gen.safeCx};
- $("warn").textContent="⚠ "+G.attack.name;$("warn").style.opacity=1;sWindup(type);
+ /* Kein Warnbanner/Warntext (v10): Telegraph nur Windup-Pose + Sound +
+    sichtbarer Angriff. Nichts verrät Spur oder Angriffsart als Text. */
+ G.attack={lines:gen.lines,type,chain,phase:"warn",t:0,z:enemyZ(),warn,safeCx:gen.safeCx};
+ sWindup(type);
  if(type==="roar"||type==="lava")sRoar();}
 /* Abwurf: Herkunft (Gegner-Körperteil) und Ziel (Schnittlinie) je Linie festhalten.
    Alle Linien starten synchron am Gegner und fächern zu ihren Schnittlinien auf. */
@@ -1049,7 +1049,7 @@ function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin
  for(const[ang,off]of a.lines){
   const r=applyCut(ang,off);
   if(r.hit){anyHit=true;coreHit=coreHit||r.coreHit;}else nearMin=Math.min(nearMin,r.near);}
- G.attack=null;$("warn").style.opacity=0;
+ G.attack=null;
  if(anyHit){G.combo=0;G.shake=1;G.hurt=.45;sCut();G.vib(90);
   const m=massPct();popup(coreHit?"KERN GETROFFEN!":"Abgeschnitten! "+m+" % übrig","#ff8fb5");
   diag("Schnitt Gegner "+(G.enemyIdx+1)+" Masse "+m+" % Kern "+coreHit);
@@ -1109,12 +1109,12 @@ function step(dt){G.time+=dt;
    popup(enemy().boss?"BOSS-FINALE!":"FINALE-KOMBO!","#ff8a5c");sRoar();diag("Finale-Kombo Gegner "+(G.enemyIdx+1));}
   const surge=(1+Math.min(.35,G.dist/G.total*.35))*((G.finale>0||G.finaleQueue.length)?.45:1);
   G.dist+=dt*(G.total/enemy().dur)*surge;
-  if(G.dist>=G.total){G.state="takedown";G.takedownT=0;G.attack=null;$("warn").style.opacity=0;
+  if(G.dist>=G.total){G.state="takedown";G.takedownT=0;G.attack=null;
    popup("TAKEDOWN!");sSlash();}
   else{
    if(enemy().boss&&!G.attack){const ph=G.dist/G.total<.34?1:G.dist/G.total<.67?2:3;
     if(ph>G.phase){G.phase=ph;G.attackIdx=0;G.shake=.8;sRoar();G.vib(120);
-     popup(ph===2?"Phase 2: Lava-Angriffe!":"Phase 3: Alles zugleich!","#ff8a5c");
+     popup(ph===2?"Phase 2!":"Phase 3!","#ff8a5c");
      diag("Boss-Phase "+ph);}}
    if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
    else{const a=G.attack;a.t+=dt;
@@ -1141,13 +1141,23 @@ addEventListener("resize",resize);resize();
 /* Steuerung: nur links/rechts relativ ziehen, Finger verdeckt Mallow nicht */
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,tx:G.tx};canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener("pointermove",e=>{if(!drag)return;
+canvas.addEventListener("pointermove",e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>14)endTutorial();
  G.tx=Math.max(-PATH_HALF+.55,Math.min(PATH_HALF-.55,drag.tx+(e.clientX-drag.x)/innerWidth*6.4));});
 for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>drag=null);
 addEventListener("keydown",e=>{if(e.key==="ArrowLeft")G.tx=Math.max(-PATH_HALF+.55,G.tx-.5);
  if(e.key==="ArrowRight")G.tx=Math.min(PATH_HALF-.55,G.tx+.5);});
+/* Tutorial nur allererstes Level, wenige Sekunden (Constantin): Finger
+   links/rechts zeigen, danach nie wieder. Zustand im Speicherstand;
+   Wiederholung von Level 1 nervt nicht, nur neuer Speicherstand zeigt es. */
+let tutTimer=null;
+function endTutorial(){if(tutTimer){clearTimeout(tutTimer);tutTimer=null;}
+ $("tutorial").style.opacity=0;
+ if(!SAVE.tutorialDone){SAVE.tutorialDone=true;persist();}}
+function maybeTutorial(){if(G.enemyIdx!==0||SAVE.tutorialDone)return;
+ $("tutorial").style.opacity=1;
+ tutTimer=setTimeout(endTutorial,3600);}
 function play(idx){if(idx!==undefined){G.enemyIdx=idx;G.selected=idx;}
- resetGame();$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.state="play";updateHud();beep(660,.12,"triangle",.1);}
+ resetGame();$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.state="play";updateHud();beep(660,.12,"triangle",.1);maybeTutorial();}
 $("playBtn").onclick=()=>play(G.selected);
 $("againBtn").onclick=()=>play(G.enemyIdx);
 $("nextBtn").onclick=()=>{if(G.enemyIdx<9)play(G.enemyIdx+1);};
@@ -1191,6 +1201,7 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
   updateHud();}
  else if(DEMO!=="select"){$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.state="play";G.freeze=true;
   if(DEMO==="play"){G.dist=G.total*.38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
+  if(DEMO==="tutorial"){G.dist=G.total*.1;$("tutorial").style.opacity=1;}
   if(DEMO==="boss"){G.dist=G.total*.55;G.phase=2;G.px=.6;G.tx=.6;G.score=640;G.combo=7;}
   if(DEMO==="warn"||DEMO==="slash"){G.dist=G.total*.55;if(enemy().boss)G.phase=2;G.px=.9;G.tx=.9;G.time=0;
    const want=parseInt(PARAMS.get("atk")||"0",10),wantType=PARAMS.get("type");
