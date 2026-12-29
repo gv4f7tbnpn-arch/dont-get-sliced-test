@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b8dc;font-family:In
 #goal{text-align:center;font-size:15px;font-weight:950;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.45);margin-top:8px}
 #barWrap{height:7px;background:rgba(0,0,0,.38);border-radius:999px;margin:6px 34px 0;overflow:hidden}
 #bar{height:100%;width:0%;background:linear-gradient(90deg,#ffe45c,#ff7b39);border-radius:999px;transition:width .12s linear}
-#popup{position:fixed;left:24px;right:24px;top:27%;text-align:center;font-size:clamp(19px,5.6vw,27px);padding:0;overflow-wrap:break-word;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
+#popup{position:fixed;left:16px;right:84px;top:27%;text-align:center;font-size:clamp(19px,5.6vw,27px);padding:0;overflow-wrap:break-word;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
 .controls{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 132px);display:flex;flex-direction:column;gap:8px;z-index:7}
 button{font:inherit;font-weight:950;border:0;border-radius:999px;padding:15px 24px;font-size:18px;background:linear-gradient(180deg,#ffe45c,#ffb52e);color:#382300;box-shadow:0 6px 0 #c47b00,0 16px 34px rgba(0,0,0,.28);cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #c47b00}
@@ -236,8 +236,7 @@ const CORE={x:0,y:-.08,r:.14};
    kompakt auf die verbleibende Masse (faceLayout) — nichts schwebt losgelöst
    in der Luft, wo der Körperteil fehlt (Constantins Video-Feedback). */
 const FACE_ANCHOR={eyeL:{x:-.24,y:.38},eyeR:{x:.24,y:.38},cheekL:{x:-.42,y:.08},
- cheekR:{x:.42,y:.08},heart:{x:CORE.x,y:CORE.y},mouth:{x:0,y:-.38},
- armL:{x:-.5,y:.02},armR:{x:.5,y:.02}}; /* v14: Mallow hat keine Beine/Füße (Marshmallow, wie Tofu) */
+ cheekR:{x:.42,y:.08},heart:{x:CORE.x,y:CORE.y},mouth:{x:0,y:-.38}}; /* v15: Mallow hat keine Arme, keine Beine/Füße (Marshmallow, wie Tofu) */
 let faceAlive={};
 function pointInPoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
  const a=poly[i],b=poly[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins;}return ins;}
@@ -245,7 +244,7 @@ function polyBounds(poly){let x0=9,x1=-9,y0=9,y1=-9;
  for(const q of poly){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}
  return{x0,x1,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2};}
 /* Kompaktes Gesicht auf der Restmasse: alle Teile innerhalb des Polygons
-   (Arme an der echten Kante). Keine Füße/Beine — Mallow gleitet/hüpft. */
+   Keine Arme, keine Füße/Beine — Mallow gleitet/hüpft. */
 function faceLayout(poly,alive){
  const B=polyBounds(poly),scale=Math.max(.5,Math.min(1,Math.min(B.w/1.05,B.h/1.25)+.18));
  const fit=(x,y)=>{let dx=x-B.cx;for(let i=0;i<24&&!pointInPoly(poly,B.cx+dx,y);i++)dx*=.82;
@@ -259,9 +258,7 @@ function faceLayout(poly,alive){
   cheekL:alive.cheekL&&B.w>.5?fit(B.cx-cheekDx,B.cy+B.h*.05):null,
   cheekR:alive.cheekR&&B.w>.5?fit(B.cx+cheekDx,B.cy+B.h*.05):null,
   heart:alive.heart?fit(B.cx,B.cy-B.h*.07):null,
-  mouth:alive.mouth?fit(B.cx,B.cy-B.h*.29):null,
-  armL:alive.armL?{x:B.x0-.05,y:B.cy}:null,
-  armR:alive.armR?{x:B.x1+.05,y:B.cy}:null};
+  mouth:alive.mouth?fit(B.cx,B.cy-B.h*.29):null};
  return L;}
 let playerPoly,origArea,pieces=[],particles=[];
 function resetPlayer(){playerPoly=roundedRect(1.15,1.35,.34);origArea=area(playerPoly);pieces=[];particles=[];
@@ -759,9 +756,6 @@ function drawMallow(){
     echten Schnittkante (drawPrism cut-Kanten). Abgeschnittene Teile
     fehlen hier und fallen mit dem Stück weg — kein Auge in der Luft. */
  const F=faceLayout(playerPoly,faceAlive),fz=mz+.34;
- const armSwing=Math.sin(G.time*9.5)*.55*run;
- if(F.armL)box(G.px+(G.recoil||0)+F.armL.x,my+F.armL.y,mz+.05,.17,.52,.2,C.mallowSide,-.35-armSwing);
- if(F.armR)box(G.px+(G.recoil||0)+F.armR.x,my+F.armR.y,mz+.05,.17,.52,.2,C.mallowSide,.35+armSwing);
  for(const k of["heart","eyeL","eyeR","cheekL","cheekR","mouth"])
   if(F[k])drawFacePart(k,G.px+(G.recoil||0)+F[k].x,my+F[k].y,fz,F.scale,hurt);
  for(const pc of pieces){ /* Schatten + Marshmallow-Squash + Ausblenden (Schrumpfen) */
@@ -773,8 +767,7 @@ function drawMallow(){
   for(const f of(pc.face||[])){
    const c=Math.cos(pc.rot),sn=Math.sin(pc.rot);
    const fx=pc.x+(f.x*c-f.y*sn)*sc,fy=pc.y+(f.x*sn+f.y*c)*sc;
-   if(f.kind==="armL"||f.kind==="armR")box(fx,fy,pc.z+.05,.17,.52,.2,C.mallowSide,pc.rot+(f.kind==="armL"?-.35:.35));
-   else drawFacePart(f.kind,fx,fy,pc.z+.34,1,false);}}}
+   drawFacePart(f.kind,fx,fy,pc.z+.34,1,false);}}}
 
 /* Gegner-Modell je Art; pose = Seite, windup = {type,p} deutliche
    Windup-Pose je Angriffsart (v9-Telegraph statt Linien): Pfote weit
@@ -1327,7 +1320,7 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
    G.attack.z=G.attack.spawnZ*(1-G.attack.t/G.attack.travel);
 }
   if(DEMO==="cutmid"||DEMO==="cutsmall"){G.dist=G.total*.62;G.px=0;G.tx=0;G.score=210;
-   applyCut(0,0); /* exakt Mitte: rechte Hälfte mit Auge/Wange/Arm fällt weg */
+   applyCut(0,0); /* exakt Mitte: rechte Hälfte mit Auge/Wange fällt weg */
    if(DEMO==="cutsmall")applyCut(0,-.3);
    if(pieces[0]){pieces[0].x+=1.0;pieces[0].y+=.45;pieces[0].rot=.65;}
    G.hurt=.4;popup("Mitte getroffen! "+massPct()+" % übrig — weiter!","#ff8fb5");}
