@@ -160,7 +160,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 const $=id=>document.getElementById(id);
 const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
 if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
-const VERSION="Welt 1 Urzeit · v12 Balance + Lebensbalken";
+const VERSION="Welt 1 Urzeit · v13 Nur Linien, Pause-Freeze, Schnitt-Gesicht";
 const PARAMS=new URLSearchParams(location.search), DEMO=PARAMS.get("demo");
 function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
 diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
@@ -230,8 +230,44 @@ function clipPoly(poly,nx,ny,d){
  for(let i=0;i<out.length;i++){const a=out[i];if(a.entry)a.cut=true;}
  return out;}
 const CORE={x:0,y:-.08,r:.14};
+/* v13: Gesichtsteile gehören zum Körper. Jeder Teil hat einen Anker im
+   Körper-Polygon; liegt der Anker auf der abgeschnittenen Seite, fliegt
+   der Teil mit dem Stück weg und fehlt am Rest. Überlebende Teile rutschen
+   kompakt auf die verbleibende Masse (faceLayout) — nichts schwebt losgelöst
+   in der Luft, wo der Körperteil fehlt (Constantins Video-Feedback). */
+const FACE_ANCHOR={eyeL:{x:-.24,y:.38},eyeR:{x:.24,y:.38},cheekL:{x:-.42,y:.08},
+ cheekR:{x:.42,y:.08},heart:{x:CORE.x,y:CORE.y},mouth:{x:0,y:-.38},
+ armL:{x:-.5,y:.02},armR:{x:.5,y:.02},footL:{x:-.28,y:-.6},footR:{x:.28,y:-.6}};
+let faceAlive={};
+function pointInPoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+ const a=poly[i],b=poly[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins;}return ins;}
+function polyBounds(poly){let x0=9,x1=-9,y0=9,y1=-9;
+ for(const q of poly){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}
+ return{x0,x1,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2};}
+/* Kompaktes Gesicht auf der Restmasse: alle Teile innerhalb des Polygons
+   (Arme an der echten Kante, Füße unter der echten Unterkante). */
+function faceLayout(poly,alive){
+ const B=polyBounds(poly),scale=Math.max(.5,Math.min(1,Math.min(B.w/1.05,B.h/1.25)+.18));
+ const fit=(x,y)=>{let dx=x-B.cx;for(let i=0;i<24&&!pointInPoly(poly,B.cx+dx,y);i++)dx*=.82;
+  return{x:B.cx+dx,y};};
+ const eyes=[alive.eyeL,alive.eyeR].filter(Boolean).length;
+ const eyeDx=Math.min(.24,B.w*.24),eyeY=B.cy+B.h*.27;
+ const cheekDx=Math.min(.42,B.w*.37);
+ const L={bounds:B,scale,
+  eyeL:alive.eyeL?fit(B.cx-(eyes>1?eyeDx:0),eyeY):null,
+  eyeR:alive.eyeR?fit(B.cx+(eyes>1?eyeDx:0),eyeY):null,
+  cheekL:alive.cheekL&&B.w>.5?fit(B.cx-cheekDx,B.cy+B.h*.05):null,
+  cheekR:alive.cheekR&&B.w>.5?fit(B.cx+cheekDx,B.cy+B.h*.05):null,
+  heart:alive.heart?fit(B.cx,B.cy-B.h*.07):null,
+  mouth:alive.mouth?fit(B.cx,B.cy-B.h*.29):null,
+  armL:alive.armL?{x:B.x0-.05,y:B.cy}:null,
+  armR:alive.armR?{x:B.x1+.05,y:B.cy}:null,
+  footL:alive.footL?{x:B.cx-Math.min(.28,B.w*.26),y:B.y0}:null,
+  footR:alive.footR?{x:B.cx+Math.min(.28,B.w*.26),y:B.y0}:null};
+ return L;}
 let playerPoly,origArea,pieces=[],particles=[];
-function resetPlayer(){playerPoly=roundedRect(1.15,1.35,.34);origArea=area(playerPoly);pieces=[];particles=[];}
+function resetPlayer(){playerPoly=roundedRect(1.15,1.35,.34);origArea=area(playerPoly);pieces=[];particles=[];
+ faceAlive={};for(const k in FACE_ANCHOR)faceAlive[k]=true;}
 resetPlayer();
 function massPct(){return Math.round(area(playerPoly)/origArea*100);}
 /* Angriff = Schnittebene: Linie mit Winkel, Abstand vom Weltzentrum.
@@ -247,7 +283,15 @@ function applyCut(ang,offset){
  const lost=clipPoly(playerPoly,keepNeg?-nx:nx,keepNeg?-ny:ny,keepNeg?-dLocal:dLocal);
  if(kept.length<3||lost.length<3)return{hit:false,near:0};
  const coreHit=Math.abs(coreVal)<CORE.r;
- pieces.push({poly:lost,x:G.px,y:PLAYER_Y,z:0,vx:(keepNeg?1:-1)*(2.2+Math.random()*1.4),vy:3.1,vz:2.2,rot:0,vr:(keepNeg?-1:1)*7});
+ /* Gesichtsteile auf der verlorenen Seite fallen MIT dem Stück weg;
+    Herz/Kern bleibt per Definition auf der behaltenen Seite. */
+ const lostFace=[];
+ for(const k in FACE_ANCHOR){if(!faceAlive[k]||k==="heart")continue;
+  const a=FACE_ANCHOR[k];
+  if(Math.abs(nx*a.x+ny*a.y-dLocal)<.02)continue; /* Anker auf der Linie bleibt am Rest */
+  if(pointInPoly(lost,a.x,a.y)&&!pointInPoly(kept,a.x,a.y)){
+   lostFace.push({kind:k,x:a.x,y:a.y});faceAlive[k]=false;}}
+ pieces.push({poly:lost,face:lostFace,x:G.px,y:PLAYER_Y,z:0,vx:(keepNeg?1:-1)*(2.2+Math.random()*1.4),vy:3.1,vz:2.2,rot:0,vr:(keepNeg?-1:1)*7});
  for(let i=0;i<16;i++){const t=(Math.random()-.5)*1.7; /* Partikel exakt an der Schnittkante */
   particles.push({x:G.px+(-ny)*t+nx*(Math.random()-.5)*.12,y:PLAYER_Y+nx*t+ny*(Math.random()-.5)*.12,z:.6,
    vx:-ny*(Math.random()-.5)*2.4,vy:Math.random()*1.6,vz:1.8+Math.random(),life:.4,size:.025+Math.random()*.03,
@@ -677,6 +721,17 @@ function drawPrism(poly,cx,cy,cz,depth,frontCol,sideCol,cutCol,wob=1,rotZ=0){
  for(let i=1;i<P.length-1;i++){tri(F[0],F[i+1],F[i],frontCol);tri(B[0],B[i],B[i+1],sideCol);}
  for(let i=0;i<P.length;i++){const j=(i+1)%P.length;
   quad(B[i],B[j],F[j],F[i],poly[i].cut?cutCol:sideCol);}}
+function drawFacePart(kind,x,y,z,scale,hurt){
+ const s=scale||1;
+ if(kind==="eyeL"||kind==="eyeR"){
+  if(G.state==="lose"){box(x,y,z,.16*s,.045*s,.05,C.black,.7);box(x,y,z,.16*s,.045*s,.05,C.black,-.7);}
+  else disc(x,y,z,.06*s,C.black,10);}
+ else if(kind==="cheekL"||kind==="cheekR")disc(x,y,z,.09*s,hex("#ffc2d4"),10);
+ else if(kind==="heart"){
+  disc(x-.07*s,y+.13*s,z,.085*s,C.pinkDeep,12);disc(x+.07*s,y+.13*s,z,.085*s,C.pinkDeep,12);
+  tri([x-.14*s,y+.12*s,z],[x+.14*s,y+.12*s,z],[x,y-.09*s,z],C.pinkDeep);
+  disc(x-.07*s,y+.16*s,z+.02,.03*s,hex("#ffffff"),8);}
+ else if(kind==="mouth")box(x,y,z,.2*s,.045*s,.05,C.black,hurt?.25:0);}
 function drawMallow(){
  const run=G.state==="play"?1:.35;
  const hop=Math.abs(Math.sin(G.time*9.5))*.15*run;
@@ -686,22 +741,27 @@ function drawMallow(){
  const my=PLAYER_Y+hop+(G.state==="takedown"?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:G.state==="start"?2.75:0);
  flatDisc(G.px,.045,mz,.62-hop*.9,hex("#4a3a28"),18);
  drawPrism(playerPoly,G.px,my,mz,.62,hurt?hex("#fff0f4"):C.mallow,C.mallowSide,C.pink,wob,tilt);
+ /* v13: Gesicht kompakt auf der Restmasse, rosa Schnittfläche an der
+    echten Schnittkante (drawPrism cut-Kanten). Abgeschnittene Teile
+    fehlen hier und fallen mit dem Stück weg — kein Auge in der Luft. */
+ const F=faceLayout(playerPoly,faceAlive),fz=mz+.34;
  const armSwing=Math.sin(G.time*9.5)*.55*run;
- for(const sd of[-1,1])box(G.px+sd*.62,my+.02,mz+.05,.17,.52,.2,C.mallowSide,sd*.35+(sd>0?armSwing:-armSwing));
- /* Kern: rosa Herz auf der Vorderseite */
- disc(G.px+CORE.x-.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);disc(G.px+CORE.x+.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);
- tri([G.px+CORE.x-.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x+.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x,my+CORE.y-.17,mz+.34],C.pinkDeep);
- disc(G.px+CORE.x-.07,my+CORE.y+.08,mz+.36,.03,hex("#ffffff"),8);
- const ey=my+.38,ex=.24;
- if(G.state==="lose"){for(const s of[-1,1]){box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,.7);box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,-.7);}}
- else{for(const s of[-1,1])if(insidePoly(playerPoly,s*ex,ey-my))disc(G.px+s*ex,ey,mz+.34,.06,C.black,10);}
- box(G.px,my-.38,mz+.34,.2,.045,.05,C.black,hurt?.25:0);
- for(const s of[-1,1])if(insidePoly(playerPoly,s*.42,.08))disc(G.px+s*.42,my+.08,mz+.33,.09,hex("#ffc2d4"),10);
+ if(F.armL)box(G.px+F.armL.x,my+F.armL.y,mz+.05,.17,.52,.2,C.mallowSide,-.35-armSwing);
+ if(F.armR)box(G.px+F.armR.x,my+F.armR.y,mz+.05,.17,.52,.2,C.mallowSide,.35+armSwing);
+ for(const k of["heart","eyeL","eyeR","cheekL","cheekR","mouth"])
+  if(F[k])drawFacePart(k,G.px+F[k].x,my+F[k].y,fz,F.scale,hurt);
  const step=Math.sin(G.time*9.5)*.16*run;
- const footY=G.state==="start"?2.82:.07;
- box(G.px-.28,footY+Math.max(0,step),mz+.05+step*.55,.3,.14,.46,C.pinkDeep);
- box(G.px+.28,footY+Math.max(0,-step),mz+.05-step*.55,.3,.14,.46,C.pinkDeep);
- for(const pc of pieces)drawPrism(pc.poly,pc.x,pc.y,pc.z,.6,C.mallow,C.mallowSide,C.pink,1,pc.rot);}
+ const footBaseY=G.state==="start"?2.82:.07;
+ if(F.footL)box(G.px+F.footL.x,footBaseY+Math.max(0,step),mz+.05+step*.55,.3,.14,.46,C.pinkDeep);
+ if(F.footR)box(G.px+F.footR.x,footBaseY+Math.max(0,-step),mz+.05-step*.55,.3,.14,.46,C.pinkDeep);
+ for(const pc of pieces){drawPrism(pc.poly,pc.x,pc.y,pc.z,.6,C.mallow,C.mallowSide,C.pink,1,pc.rot);
+  /* Das Stück trägt seine Gesichtsteile mit weg (rotiert mit dem Stück) */
+  for(const f of(pc.face||[])){
+   const c=Math.cos(pc.rot),sn=Math.sin(pc.rot);
+   const fx=pc.x+f.x*c-f.y*sn,fy=pc.y+f.x*sn+f.y*c;
+   if(f.kind==="armL"||f.kind==="armR")box(fx,fy,pc.z+.05,.17,.52,.2,C.mallowSide,pc.rot+(f.kind==="armL"?-.35:.35));
+   else if(f.kind==="footL"||f.kind==="footR")box(fx,fy,pc.z+.05,.3,.14,.46,C.pinkDeep,pc.rot);
+   else drawFacePart(f.kind,fx,fy,pc.z+.34,1,false);}}}
 
 /* Gegner-Modell je Art; pose = Seite, windup = {type,p} deutliche
    Windup-Pose je Angriffsart (v9-Telegraph statt Linien): Pfote weit
@@ -808,8 +868,8 @@ function drawEnemy(z,fall,pose,throwP=0,eOverride=null,windup=null){
    Piraten Kanonen/Säbel, Wilder Westen Kugeln/Peitsche).
    v11 (Constantin hat umentschieden): Linien-Angriffe wie beim Tofu, aber
    als unsere Handschrift — zeitaltergefärbte Schnittlinien, Muster je
-   Gegner, Zonen-Abdeckung gegen Wackeln. Die physische Form je Gegner
-   bleibt als Erkennungszeichen beim Slash. */
+   Gegner, Zonen-Abdeckung gegen Wackeln. v13: KEIN Extra-Objekt mehr
+   (Linien plus Stoßzahn/Kralle war doppelt und zu viel) — nur Linien. */
 
 /* Angriffe kommen sichtbar VOM GEGNER auf Mallow zu (Constantin, 29.12.2026):
    Nach der Warnphase startet jede Form am Körperteil des Gegners (Kralle an der
@@ -848,134 +908,6 @@ function attackTarget(ang,off){const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty
  let cx=nx*off,cy=ny*off;const t0=tx*(0-cx)+ty*(.78-cy);
  return[cx+tx*t0,cy+ty*t0,0];}
 /*QA-FLIGHT-END*/
-const ASTYLE={claw:["#f5f0dc",.13],horn:["#e8dcc0",.16],spike:["#e8dcc0",.15],wing:["#c9b18a",.3],
- beak:["#e8a04c",.15],bite:["#ffffff",.1],paw:["#c98a4a",.26],tail:["#8a9a5a",.22],
- club:["#6e5a40",.25],ram:["#a8a294",.28],tusk:["#f2e8d0",.15],trunk:["#8a6c4e",.23],
- stomp:["#9a7a52",.3],leg:["#7a9a8a",.13],roar:["#d8c9a0",.2],lava:["#ff6b35",.26],
- jump:["#f5f0dc",.13],dive:["#e8a04c",.15],wind:["#bfeef7",.3],quake:["#ff8a4a",.3]};
-const DUST=hex("#c9b088"),DUST2=hex("#a98f66"),SHADOW=hex("#4a3826"),SCRATCH=hex("#5d4128"),
- BONE=hex("#f7efdb"),BONESH=hex("#d8c9a8"),ROCKD=hex("#3d2c2c"),EMBER=hex("#ffb03a");
-function jawBand(cx,cy,z,nx,ny,w,L,col){const tx=-ny,ty=nx;
- quad([cx-tx*L-nx*w,cy-ty*L-ny*w,z],[cx+tx*L-nx*w,cy+ty*L-ny*w,z],
-      [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],col);}
-/* Kralle/Pranke: drei helle, gebogene Kratzbögen mit dunkler Schattenkante */
-function clawArcs(cx,cy,z,nx,ny,L,k=1,pal=null){
- const tx=-ny,ty=nx;
- for(const off of[-.2*k,0,.2*k])for(const[dw,col,dz]of[[.068*k,pal?pal.shadow:SCRATCH,-.015],[.05*k,pal?pal.main:BONE,0]]){
-  let prev=null;
-  for(let i=0;i<=10;i++){const t=-L+2*L*i/10;
-   const bow=.24*k*(1-(t/L)*(t/L)),o=off+bow-(dz<0?.025*k:0);
-   const w=dw*(1-.55*Math.abs(t)/L);
-   const px=cx+tx*t+nx*o,py=cy+ty*t+ny*o;
-   const cur=[[px-nx*w,py-ny*w,z+dz],[px+nx*w,py+ny*w,z+dz]];
-   if(prev)quad(prev[0],prev[1],cur[1],cur[0],col);
-   prev=cur;}}}
-/* Horn/Stoßzahn/Stachel/Schnabel/Bein: EIN Knochen-Stoß, Spitze nach unten */
-function boneThrust(cx,cy,z,nx,ny,L,col,k=1,pal=null){
- let tx=-ny,ty=nx;if(ty>0){tx=-tx;ty=-ty;}
- const P=(t,o)=>[cx+tx*t+nx*o*k,cy+ty*t+ny*o*k,z];
- const pts=[P(L,0),P(L*.25,.14),P(-L*.9,.2),P(-L*.9,-.2),P(L*.25,-.14)];
- for(let i=1;i<pts.length-1;i++)tri(pts[0],pts[i],pts[i+1],col);
- tri(P(L*.8,0),P(-L*.6,.09),P(-L*.6,-.09),pal?pal.shadow:BONESH);}
-/* Biss: zwei Zahnreihen, wenige große Zähne, dunkler Kiefer dazwischen */
-function teethBand(cx,cy,z,nx,ny,L,k=1,pal=null){
- const tx=-ny,ty=nx,step=.41*L;
- jawBand(cx,cy,z-.02,nx,ny,.22*k,L,pal?pal.shadow:SHADOW);
- for(const sd of[-1,1])for(let t=-L+(sd>0?step/2:0);t<L-step*.2;t+=step){
-  tri([cx+tx*t+nx*.22*k*sd,cy+ty*t+ny*.22*k*sd,z],
-      [cx+tx*(t+step*.78)+nx*.22*k*sd,cy+ty*(t+step*.78)+ny*.22*k*sd,z],
-      [cx+tx*(t+step*.39)+nx*.06*k*sd,cy+ty*(t+step*.39)+ny*.06*k*sd,z],pal?pal.main:BONE);}}
-/* Schwanz/Keule/Ramme/Rüssel/Stampfer/Flügel/Brüllen: breite Staubwolke,
-   wenige große Scheiben statt vieler kleiner */
-function dustCloud(cx,cy,z,nx,ny,L,k=1,pal=null){
- const tx=-ny,ty=nx;
- for(let i=0;i<5;i++){const t=-L+L*i/2,o=(i%2?.09:-.09)*k;
-  disc(cx+tx*t+nx*o,cy+ty*t+ny*o,z,(.32+(i%2?.05:0))*k,pal?(i%2?pal.main:pal.shadow):(i%2?DUST:DUST2),11);}}
-/* Lava: wenige große Brocken mit Glut-Kern, keine Linie */
-function lavaChunks(cx,cy,z,nx,ny,L,k=1,pal=null){
- const tx=-ny,ty=nx;
- for(const[t,r0,o0]of[[-.78,.3,.06],[-.26,.37,-.08],[.26,.34,.08],[.78,.29,-.05]]){const r=r0*k,o=o0*k;
-  const px=cx+tx*t*L+nx*o,py=cy+ty*t*L+ny*o;
-  disc(px,py,z,r,pal?pal.shadow:ROCKD,9);
-  disc(px,py,z+.03,r*.52,pal?pal.main:C.lava,8);
-  disc(px+nx*.08*k,py+ny*.08*k,z+.05,r*.24,pal?pal.light:EMBER,7);}}
-/* v9: starke eigene Angriffsformen je Gegner — große physische Objekte,
-   keine Linien-Formen. Jede Art sieht anders aus und passt zum Zeitalter. */
-function spikeSalvo(cx,cy,z,nx,ny,L,k,col){ /* Stegosaurus: Stachel-Salve */
- const tx=-ny,ty=nx;
- for(const[t,sc]of[[-.62,.8],[0,1.05],[.62,.8]])
-  boneThrust(cx+tx*t*L,cy+ty*t*L,z,nx,ny,L*.72*sc,col,k*.9,null);
- dustCloud(cx,cy,z-.03,nx,ny,L*.8,k*.7,null);}
-function clubThrow(cx,cy,z,nx,ny,L,k,col){ /* Ankylosaurus: Keulen-Wurf */
- const tx=-ny,ty=nx,spin=G.time*14;
- disc(cx,cy,z,.46*k,hex("#5d4a34"),9);disc(cx,cy,z+.03,.34*k,col,9);
- for(let i=0;i<6;i++){const a=spin+i*1.047;
-  box(cx+Math.cos(a)*.46*k,cy+Math.sin(a)*.46*k,z,.16*k,.16*k,.16*k,BONE,a);}
- box(cx-tx*.55*L,cy-ty*.55*L,z-.02,.2*k,L*.75,.2*k,hex("#7a5c3e"),Math.atan2(ty,tx));}
-function leafCuts(cx,cy,z,nx,ny,L,k){ /* Riesenlibelle: Wind-Schnitte als Blatt-Formen */
- const tx=-ny,ty=nx;
- for(const[t,sc,flip]of[[-.66,.85,1],[0,1.1,-1],[.66,.85,1]]){
-  const px=cx+tx*t*L,py=cy+ty*t*L;
-  tri([px-tx*L*.5*sc,py-ty*L*.5*sc,z],[px+tx*L*.5*sc,py+ty*L*.5*sc,z],
-      [px+nx*.34*k*flip,py+ny*.34*k*flip,z],hex("#7fd4c1"));
-  tri([px-tx*L*.34*sc,py-ty*L*.34*sc,z+.02],[px+tx*L*.34*sc,py+ty*L*.34*sc,z+.02],
-      [px+nx*.2*k*flip,py+ny*.2*k*flip,z+.02],hex("#c9f2e4"));}}
-function wingShape(cx,cy,z,nx,ny,L,k,col){ /* Flügel als große Dreiecks-Schwinge */
- const tx=-ny,ty=nx;
- tri([cx-tx*L,cy-ty*L,z],[cx+tx*L,cy+ty*L,z],[cx+nx*.55*k,cy+ny*.55*k,z],col);
- tri([cx-tx*L*.7,cy-ty*L*.7,z+.02],[cx+tx*L*.7,cy+ty*L*.7,z+.02],
-     [cx-nx*.3*k,cy-ny*.3*k,z+.02],hex("#e8dcc0"));
- dustCloud(cx,cy,z-.04,nx,ny,L*.75,k*.65,null);}
-function shockRings(cx,cy,z,L,k){ /* Mammut-Stampfer: Schockwellen-Ringe am Boden */
- const gy=Math.max(.06,cy-L*.55);
- flatDisc(cx,gy,z,L*1.05,hex("#8a6b48"),18);
- flatDisc(cx,gy+.03,z,L*.78,hex("#c9b088"),18);
- flatDisc(cx,gy+.06,z,L*.5,hex("#8a6b48"),16);
- dustCloud(cx,cy,z,0,1,L,k*.8,null);}
-function roarWaves(cx,cy,z,L,k){ /* Brüll-Welle: wachsende Ringe aus dem Maul */
- for(const[r,c]of[[1.0,"#e8dcc0"],[.72,"#c9b18a"],[.46,"#a98f66"]])
-  disc(cx,cy,z-(1-r)*.15,L*r,hex(c),18);
- teethBand(cx,cy,z+.04,1,0,L*.55,k*.8,null);}
-function quakeShards(cx,cy,z,nx,ny,L,k){ /* Erdbeben: aufbrechende Felsbrocken mit Glut */
- const tx=-ny,ty=nx;
- for(let i=0;i<5;i++){const t=-L+L*i/2,up=(i%2?.34:.16)*k;
-  box(cx+tx*t,cy+ty*t-L*.3+up,z,.34*k,.62*k,.3*k,i%2?ROCKD:hex("#5d5148"),(i-2)*.28);
-  box(cx+tx*t,cy+ty*t-L*.3+up+.3*k,z+.02,.15*k,.2*k,.15*k,C.lava,(i-2)*.28);}
- lavaChunks(cx,cy+L*.12,z-.02,nx,ny,L*.85,k*.8,null);}
-function trunkArc(cx,cy,z,nx,ny,L,k,col){ /* Rüssel als dicker Bogen aus Segmenten */
- const tx=-ny,ty=nx;
- for(let i=0;i<=6;i++){const t=-L+2*L*i/6,bow=.42*k*(1-(t/L)*(t/L));
-  disc(cx+tx*t+nx*bow,cy+ty*t+ny*bow,z,(.3-.1*Math.abs(t)/L)*k,i%2?col:hex("#6e5138"),10);}}
-function ramShield(cx,cy,z,nx,ny,L,k,col){ /* Kopfschild-Ramme mit Hörnern */
- disc(cx,cy,z,L*.62,col,14);disc(cx,cy,z+.03,L*.44,hex("#8a94a8"),14);
- const tx=-ny,ty=nx;
- for(const sd of[-1,1])boneThrust(cx+tx*sd*L*.55,cy+ty*sd*L*.55,z+.02,nx,ny,L*.55,BONE,k*.8,null);
- dustCloud(cx,cy-L*.4,z-.03,nx,ny,L*.8,k*.7,null);}
-function drawAttackShape(type,cx,cy,z,nx,ny,L,k,col,pal){
- if(type==="lava")lavaChunks(cx,cy,z,nx,ny,L,k,pal);
- else if(type==="quake")quakeShards(cx,cy,z,nx,ny,L,k);
- else if(type==="bite")teethBand(cx,cy,z,nx,ny,L,k,pal);
- else if(type==="roar")roarWaves(cx,cy,z,L,k);
- else if(type==="claw")clawArcs(cx,cy,z,nx,ny,L,k,pal);
- else if(type==="paw"){disc(cx,cy,z-.02,.5*k,hex("#b56f2a"),12);clawArcs(cx,cy,z,nx,ny,L,k,pal);}
- else if(type==="jump"){flatDisc(cx,Math.max(.05,cy-L*.85),z,L*.8,SHADOW,16); /* Sprung-Schatten */
-  clawArcs(cx,cy,z,nx,ny,L,k,pal);}
- else if(type==="spike")spikeSalvo(cx,cy,z,nx,ny,L,k,col);
- else if(type==="club")clubThrow(cx,cy,z,nx,ny,L,k,col);
- else if(type==="wind")leafCuts(cx,cy,z,nx,ny,L,k);
- else if(type==="wing")wingShape(cx,cy,z,nx,ny,L,k,col);
- else if(type==="stomp")shockRings(cx,cy,z,L,k);
- else if(type==="trunk")trunkArc(cx,cy,z,nx,ny,L,k,col);
- else if(type==="ram")ramShield(cx,cy,z,nx,ny,L,k,col);
- else if(type==="tusk"){clawArcs(cx,cy,z,nx,ny,L,k,pal); /* gebogene Stoßzähne */
-  dustCloud(cx,cy-L*.45,z-.03,nx,ny,L*.8,k*.65,null);}
- else if(type==="horn"){boneThrust(cx,cy,z,nx,ny,L,col,k,pal); /* Horn-Stoß mit Erdspur */
-  dustCloud(cx,cy-L*.5,z-.03,nx,ny,L*.85,k*.7,null);}
- else if(type==="tail"){clawArcs(cx,cy,z,nx,ny,L,k,pal); /* Schwanz mit Stacheln */
-  spikeSalvo(cx,cy-L*.25,z-.02,nx,ny,L*.7,k*.7,BONE);}
- else if(["beak","dive","leg"].includes(type)){boneThrust(cx,cy,z,nx,ny,L,pal?pal.main:col,k,pal);
-  if(type==="dive")wingShape(cx,cy+L*.35,z-.04,nx,ny,L*.9,k*.8,hex("#8a6bb5"));}
- else dustCloud(cx,cy,z,nx,ny,L,k,pal);}
 /* Schnittlinie in der Luft: dünn und hell, zeitaltergefärbt —
    Urzeit Knochenweiß, Boss Orange-Glut. Kein Boden-Element, kein Banner. */
 function cutLineCol(type){return (type==="lava"||type==="quake")?hex("#ff8a3a"):hex("#fff6e0");}
@@ -993,8 +925,11 @@ function drawCutLine(to,ang,width,col,len,z){
  seg(width*2.1,hex("#3a2c22"),-.012); /* dunkle Kante: Linie hebt sich vom Hintergrund ab */
  seg(width,col.map(v=>Math.min(1,v*1.3)),0);} /* hell und scharf, kein Balken */
 function drawAttack(){
- if(!G.attack)return;const a=G.attack,[colHex]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
+ if(!G.attack)return;const a=G.attack;
  const lineCol=cutLineCol(a.type),lw=a.lineWidth||.05;
+ /* v13 (Constantin): NUR die scharfen Linien-Wellen — kein zweites
+    Angriffs-Objekt (keine Stoßzahn-/Krallen-Form, kein Staub-Extra).
+    Der Gegner deutet den Angriff nur per Windup-Pose an. */
  if(a.phase==="pass"){ /* Welle ist an Mallow vorbei: kurz groß durchs Bild */
   const ft=Math.min(1,a.t/.14),z=3.2*ft;
   a.lines.forEach(([ang,off])=>{
@@ -1013,10 +948,7 @@ function drawAttack(){
   const to=attackTarget(ang,off);
   drawCutLine(to,ang,lw*(.55+.75*ft)*pulse,ft>.88?hex("#ffffff"):mix,
    (a.lineLen||1.18)*(.8+.35*ft),z); /* dünn und gespannt wie eine Klinge, wächst näher */
-  if(i<1&&ft>.18){const from=attackOrigin(a.type,enemy(),off>=0?1:-1,enemyZ());
-   const[cx,cy,cz]=flightPoint(from,[to[0],to[1],z],Math.min(1,ft*1.15));
-   const L=.52*Math.pow(Math.max(1,(CAM.z-cz)/CAM.z),.55),k=L/.68;
-   drawAttackShape(a.type,cx,cy,cz,nx,ny,L,k,col,null);}});}
+  });}
 /* Kulissen-Regel für alle Welten (Constantin, 29.12.2026): Jede Welt hat
    einen ikonischen Ort im Hintergrund oder seitlich, normale Gegner kämpfen
    auf dem Weg davor, und der Bossfight findet AM ikonischen Ort statt —
@@ -1172,15 +1104,6 @@ function startAttack(){const list=attackList();
 /* Demo-Hilfe: Welle kurz vor der Ankunft zeigen (kein eigener Abwurf mehr,
    die Welle reist von Anfang an). */
 function launchAttack(){const a=G.attack;if(!a)return;a.t=a.travel*.82;}
-/* Staub beim physischen Hieb (nur Optik): unterwegs und am Treffer */
-function spawnDust(a,ft){a.lines.forEach(([ang,off],i)=>{
- const from=attackOrigin(a.type,enemy(),off>=0?1:-1,enemyZ());
- const to0=attackTarget(ang,off),to=[to0[0],to0[1],a.spawnZ*(1-ft)];
- const[cx,cy,cz]=flightPoint(from,to,ft);
- for(let j=0;j<6;j++){const t=(Math.random()-.5)*2.2;
-  particles.push({x:cx+t*.6,y:cy+(Math.random()-.5)*.8,z:cz,vx:(Math.random()-.5)*1.6,vy:.3+Math.random()*1.2,
-   vz:1.6+Math.random()*1.4,life:.45+Math.random()*.3,size:.035+Math.random()*.035,
-   col:a.type==="lava"?(j%3?C.lava:EMBER):(j%2?DUST:DUST2)});}});}
 function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin=9;
  for(const[ang,off]of a.lines){
   const r=applyCut(ang,off);
@@ -1256,8 +1179,7 @@ function step(dt){G.time+=dt;
    if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
    else{const a=G.attack;a.t+=dt;
     if(a.phase==="wave"){const ft=a.t/a.travel;a.z=a.spawnZ*(1-Math.min(1,ft));
-     if(ft>.45&&Math.random()<.4)spawnDust(a,Math.min(1,ft)); /* Staubspur unterwegs */
-     if(a.t>=a.travel){spawnDust(a,1);resolveAttack();}} /* Welle erreicht Mallow: Schnitt */
+     if(a.t>=a.travel){resolveAttack();}} /* Welle erreicht Mallow: Schnitt */
     else if(a.phase==="pass"&&a.t>=.14){const chain=a.chain;G.attack=null;
      if(G.state==="play")G.nextAttack=attackGap(chain);}}}
   updateHud();}
@@ -1266,8 +1188,13 @@ function step(dt){G.time+=dt;
   if(G.takedownT>.55&&!G.tdHit){G.tdHit=true;G.shake=1.2;sCut();G.vib(120);popup("BESIEGT!");}
   if(G.takedownT>1.9)win();}}
 let last=performance.now();
+/* v13 Pause-Bug (Constantin): Pause friert ALLES ein — Wellen, Timer,
+   Partikel, Fortschritt, Treffer-Logik und Animationszeit. Vorher lief
+   G.time in der Pause weiter (Animationen liefen, Angriff wirkte aktiv).
+   Weiter geht es exakt am selben Punkt, kein Treffer, kein Sprung. */
 function loop(now){requestAnimationFrame(loop);
  let dt=Math.min(.05,(now-last)/1000);last=now;
+ if(G.state==="pause"){drawWorld();return;} /* eingefroren: nur das Standbild */
  if(G.hitstop>0){G.hitstop-=dt;dt*=.12;} /* Hitstop: Zeit friert kurz ein, dann flüssig weiter */
  if(!G.freeze&&(G.state==="play"||G.state==="takedown"||G.state==="lose"))step(dt);
  else if(!G.freeze)G.time+=dt;
@@ -1278,10 +1205,10 @@ addEventListener("resize",resize);resize();
 /* Steuerung: nur links/rechts relativ ziehen, Finger verdeckt Mallow nicht */
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,tx:G.tx};canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener("pointermove",e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>14)endTutorial();
+canvas.addEventListener("pointermove",e=>{if(!drag||G.state==="pause")return; /* Pause: Ziel eingefroren, kein Sprung nach Weiter */if(Math.abs(e.clientX-drag.x)>14)endTutorial();
  G.tx=Math.max(-PATH_HALF+.55,Math.min(PATH_HALF-.55,drag.tx+(e.clientX-drag.x)/innerWidth*6.4));});
 for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>drag=null);
-addEventListener("keydown",e=>{if(e.key==="ArrowLeft")G.tx=Math.max(-PATH_HALF+.55,G.tx-.5);
+addEventListener("keydown",e=>{if(G.state==="pause")return;if(e.key==="ArrowLeft")G.tx=Math.max(-PATH_HALF+.55,G.tx-.5);
  if(e.key==="ArrowRight")G.tx=Math.min(PATH_HALF-.55,G.tx+.5);});
 /* Tutorial nur allererstes Level, wenige Sekunden (Constantin): Finger
    links/rechts zeigen, danach nie wieder. Zustand im Speicherstand;
@@ -1302,8 +1229,8 @@ $("selectBtn").onclick=()=>{G.selected=G.state==="end"&&G.enemyIdx<9?G.enemyIdx+
 $("restartBtn").onclick=()=>{if(G.state!=="start")play(G.enemyIdx);};
 $("pauseRestartBtn").onclick=()=>play(G.enemyIdx);
 $("pauseSelectBtn").onclick=()=>{G.selected=G.enemyIdx;showSelect();};
-$("pauseBtn").onclick=()=>{if(G.state==="play"){G.state="pause";$("pauseCard").hidden=false;diag("Pause");}};
-$("resumeBtn").onclick=()=>{if(G.state==="pause"){G.state="play";$("pauseCard").hidden=true;last=performance.now();}};
+$("pauseBtn").onclick=()=>{if(G.state==="play"){G.state="pause";$("pauseCard").hidden=false;if(tutTimer){clearTimeout(tutTimer);tutTimer=null;}diag("Pause");}};
+$("resumeBtn").onclick=()=>{if(G.state==="pause"){G.state="play";$("pauseCard").hidden=true;last=performance.now();maybeTutorial();}};
 function soundLabel(){const t=G.sound?"♪":"×";
  $("soundBtn").textContent=t;$("pauseSoundBtn").textContent=t;}
 function toggleSound(){G.sound=!G.sound;localStorage.setItem("dgs-sound",G.sound?"1":"0");soundLabel();if(G.sound)beep(660,.1);}
@@ -1321,7 +1248,7 @@ $("worldUrzeit").onclick=()=>{$("selectHint").textContent="🌋 Welt 1 Urzeit is
 document.querySelectorAll(".featureCard").forEach(b=>b.onclick=()=>{
  $("selectHint").textContent=b.dataset.feature+" kommen bald — erst spielen, dann sammeln!";beep(520,.1,"triangle",.07);});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.state==="play"){
- G.state="pause";$("pauseCard").hidden=false;diag("Pause durch App-Wechsel");}});
+ G.state="pause";$("pauseCard").hidden=false;if(tutTimer){clearTimeout(tutTimer);tutTimer=null;}diag("Pause durch App-Wechsel");}});
 /* Start: nächster unbesiegter Gegner ist vorausgewählt */
 G.selected=SAVE.worldDone?9:SAVE.unlocked-1;G.enemyIdx=G.selected;
 resetGame();G.dist=G.total*.42;renderSelect();updateHud();document.querySelector(".hud").style.visibility="hidden";document.querySelector(".controls").style.visibility="hidden";
@@ -1334,7 +1261,8 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
  if(DEMO==="win"||DEMO==="lose"||DEMO==="pause"){$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.freeze=true;G.dist=G.total;
   if(DEMO==="win"){G.score=420;G.bestCombo=9;win();}
   if(DEMO==="lose"){G.dist=G.total*.6;lose("Nur noch 12 % von dir übrig — bei 15 % oder weniger ist Schluss.");$("endCard").hidden=false;}
-  if(DEMO==="pause"){G.state="pause";$("pauseCard").hidden=false;}
+  if(DEMO==="pause"){G.state="pause";$("pauseCard").hidden=false;G.dist=G.total*.55;
+   startAttack();G.attack.t=G.attack.travel*.6;G.attack.z=G.attack.spawnZ*.4;}
   updateHud();}
  else if(DEMO!=="select"){$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.state="play";G.freeze=true;
   if(DEMO==="play"){G.dist=G.total*.38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
@@ -1350,7 +1278,12 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
    const wfrac=parseFloat(PARAMS.get("flight")||PARAMS.get("wfrac")||"0.55");
    G.attack.t=G.attack.travel*Math.max(0,Math.min(1,isNaN(wfrac)?.55:wfrac));
    G.attack.z=G.attack.spawnZ*(1-G.attack.t/G.attack.travel);
-   if(DEMO==="slash")spawnDust(G.attack,G.attack.t/G.attack.travel);}
+}
+  if(DEMO==="cutmid"||DEMO==="cutsmall"){G.dist=G.total*.62;G.px=0;G.tx=0;G.score=210;
+   applyCut(0,0); /* exakt Mitte: rechte Hälfte mit Auge/Wange/Arm/Fuß fällt weg */
+   if(DEMO==="cutsmall")applyCut(0,-.3);
+   if(pieces[0]){pieces[0].x+=1.0;pieces[0].y+=.45;pieces[0].rot=.65;}
+   G.hurt=.4;popup("Mitte getroffen! "+massPct()+" % übrig — weiter!","#ff8fb5");}
   if(DEMO==="hit"){G.dist=G.total*.62;G.px=.25;G.tx=.25;G.score=210;
    applyCut(.55,.95);if(pieces[0]){pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;}
    G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
