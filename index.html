@@ -49,6 +49,33 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 .stars{font-size:46px;letter-spacing:7px;color:#ffd23f}
 #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;font-weight:950;font-size:15px;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.55);z-index:5;pointer-events:none}
 #hint b{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(8,20,28,.5);backdrop-filter:blur(8px)}
+/* Menü wie große Hype-Spiele: Hero-Szene (Canvas) oben, Karten unten */
+#startCard{background:linear-gradient(180deg,rgba(5,20,30,.18) 0%,rgba(5,20,30,0) 34%,rgba(5,20,30,.55) 62%,rgba(5,20,30,.78) 100%);flex-direction:column;justify-content:flex-end}
+#menuTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+#menuTitle{position:absolute;top:calc(env(safe-area-inset-top,0px) + 52px);left:0;right:0;text-align:center;z-index:2;pointer-events:none}
+#menuTitle h1{margin:0;font-size:clamp(34px,10.5vw,46px);line-height:.92;letter-spacing:-.04em;font-weight:1000;color:#fff;text-shadow:0 3px 0 rgba(90,40,0,.55),0 8px 26px rgba(0,0,0,.45)}
+#menuTitle h1 .slash{display:inline-block;color:#ffd23f;transform:rotate(-2.5deg);text-shadow:0 3px 0 rgba(150,80,0,.8),0 10px 28px rgba(0,0,0,.5)}
+#menuTitle p{margin:7px 0 0;font-size:14px;font-weight:950;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#startCard .panel{padding:11px 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:hidden;max-height:none;background:linear-gradient(180deg,rgba(10,28,38,.72),rgba(7,20,28,.94))}
+#worldCards{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;margin:0 0 8px}
+.worldCard{border-radius:16px;padding:5px 4px 5px;text-align:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.16);color:#fff;box-shadow:none;font-size:12px;line-height:1.15}
+.worldCard .icon{display:inline;font-size:19px;margin-right:4px;line-height:1.1}
+.worldCard .sub{display:block;font-size:10px;font-weight:850;opacity:.85;margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+.worldCard.active{border-color:#ffd23f;background:linear-gradient(180deg,rgba(255,140,60,.4),rgba(255,210,63,.22))}
+.worldCard.locked{opacity:.62}
+#startCard #enemyGrid{margin:0 0 7px;gap:6px}
+#startCard .enemyBtn{border-radius:15px;font-size:16px;padding:3px;aspect-ratio:auto;height:40px}
+#startCard #detailBox{margin:0 0 5px;padding:7px 12px;border-radius:18px;font-size:13px}
+#startCard #detailBox b{font-size:17px}
+#startCard #selectHint{min-height:14px;font-size:12px}
+#startCard #playBtn{margin-top:1px;font-size:22px;padding:12px 24px;border-radius:24px}
+#featureCards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.featureCard{border-radius:16px;padding:5px 6px 6px;text-align:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:none;font-size:14px;line-height:1.15}
+.featureCard .icon{display:inline;font-size:18px;margin-right:3px;line-height:1.15}
+.featureCard .soon{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:rgba(255,210,63,.28);color:#ffd23f;font-size:10px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
+#menuFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
+#currencyLine{text-align:left;margin:0;font-size:10.5px;flex:1;line-height:1.35}
+#supportBtn{width:auto;margin:0;padding:8px 14px;font-size:12px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
@@ -70,17 +97,34 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 </div>
 
 <div class="card" id="startCard">
+  <div id="menuTop">
+    <div class="pill" id="menuCurrencies"><span class="rhIcon"></span> 0 · <span class="goldIcon"></span> 0</div>
+    <div class="pill" id="progressLine"></div>
+  </div>
+  <div id="menuTitle">
+    <h1>Don't Get<br><span class="slash">Sliced!</span></h1>
+    <p>Weiche aus. Bleib ganz.</p>
+  </div>
   <div class="panel">
-    <h1>Don't Get<br><span>Sliced!</span></h1>
-    <p id="worldLine">🌋 Welt 1: Urzeit</p>
-    <p id="progressLine"></p>
-    <p id="currencyLine"><span class="rhIcon"></span> <b>Rhodium</b> für Skins, nur nach dem Bossfight. <span class="goldIcon"></span> <b>Gold</b> nach jeder geschafften Mission für Skin-Teile, Wiederbelebungen und Lose. Gold kauft keine Skins und ist nicht in Rhodium umtauschbar.</p>
-    <p><b>Weiche aus. Bleib ganz.</b><br>Jeder Treffer schneidet exakt ein Stück ab.</p>
+    <div id="worldCards">
+      <button class="worldCard active" id="worldUrzeit"><span class="icon">🌋</span>Urzeit<span class="sub">Welt 1 · aktiv</span></button>
+      <button class="worldCard locked" data-world="Eiszeit"><span class="icon">🧊</span>Eiszeit<span class="sub">🔒 bald</span></button>
+      <button class="worldCard locked" data-world="Ägypten"><span class="icon">🔺</span>Ägypten<span class="sub">🔒 bald</span></button>
+      <button class="worldCard locked" data-world="Piraten"><span class="icon">⛵</span>Piraten<span class="sub">🔒 bald</span></button>
+    </div>
     <div id="enemyGrid"></div>
     <div id="detailBox"></div>
     <div id="selectHint"></div>
     <button id="playBtn">▶ Spielen</button>
-    <button class="small" id="supportBtn">Support</button>
+    <div id="featureCards">
+      <button class="featureCard" data-feature="Skins"><span class="icon">🎭</span>Skins<br><span class="soon">bald</span></button>
+      <button class="featureCard" data-feature="Glücksrad"><span class="icon">🎡</span>Glücksrad<br><span class="soon">bald</span></button>
+      <button class="featureCard" data-feature="Shop"><span class="icon">🛒</span>Shop<br><span class="soon">bald</span></button>
+    </div>
+    <div id="menuFoot">
+      <p id="currencyLine"><span class="rhIcon"></span> <b>Rhodium</b> für Skins, nur nach dem Bossfight. <span class="goldIcon"></span> <b>Gold</b> für Skin-Teile, Wiederbelebungen und Lose. Gold kauft keine Skins und ist nicht in Rhodium umtauschbar.</p>
+      <button id="supportBtn">Support</button>
+    </div>
   </div>
 </div>
 
@@ -162,7 +206,7 @@ function flatDisc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6
 
 /* ---------- Spielfigur: Polygon, exakt geschnitten (unveränderter Kern) ---------- */
 const PLAYER_Y=.78,PATH_HALF=2.95; /* v7: deutlich breiteres Spielfeld, mehr seitlicher Raum */
-const CAM={z:10.9,y:4.0,fov:1.08,tdZ:12.6,tdY:4.7}; /* Kamera weiter weg/höher: alles kleiner, mehr Welt sichtbar */
+const CAM={z:11.6,y:4.6,fov:1.08,tdZ:12.6,tdY:4.7}; /* Kamera wie im Tofu-Spiel: hinter/leicht über Mallow, Mallow unten im Bild, Gegner vorne groß aber nicht bildfüllend, viel Raum links/rechts */
 function roundedRect(w,h,r,n=5){const pts=[],cs=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,90],[-w/2+r,-h/2+r,180],[w/2-r,-h/2+r,270]];
  for(const[cx,cy,a0]of cs)for(let i=0;i<=n;i++){const a=(a0+i/n*90)*Math.PI/180;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,cut:false});}
  return pts;}
@@ -223,8 +267,8 @@ const ENEMIES=[
   body:"#5d8a4a",body2:"#4a7038",belly:"#d9e6b8",accent:"#f5f0dc",sky:"#87c5e8",ground:"#3e7d3a",feat:["spikes","claws"],
   atk:[[17,"claw","Gitter — Spur dazwischen!"],[16,"claw","Kreuz! Weiche aus!"],[18,"claw","Doppel-Diagonale!",.14],[21,"claw","Breites Kreuz!"],[19,"claw","Doppel-Diagonale!",.14],[22,"claw","V-Form — Mitte frei!"],[0,"claw","Kralle links!"],[1,"claw","Kralle rechts!"],[2,"claw","Schräge Kralle!"],[3,"claw","Schräge Kralle!"],
        [4,"claw","Kralle in der Mitte!"],[5,"claw","Steile Kralle!"],[6,"claw","Steile Kralle!"],
-       [7,"claw","Doppel-Kralle — Mitte frei!"],[8,"claw","Diagonale durch die Mitte!"],[9,"claw","Krallen-Engpass!"],
-       [10,"claw","Kreuz-Kralle!"],[11,"claw","Kreuz-Kralle!"],[13,"claw","Kralle links!"],[14,"claw","Letzte Kralle!"]]},
+       [7,"claw","Doppel-Kralle — Mitte frei!"],[8,"jump","Sprung-Kralle!"],[9,"claw","Krallen-Engpass!"],
+       [10,"jump","Sprung-Kreuz!"],[11,"claw","Kreuz-Kralle!"],[13,"jump","Sprung-Kralle!"],[14,"claw","Letzte Kralle!"]]},
  {name:"Triceratops",sub:"Horn und Kopfschild",desc:"Drei Hörner und ein breiter Kopfschild: Hornstöße und Schild-Rammen.",
   kind:"quad",scale:1.38,dist:105,dur:32,warn:0.81,reward:0,
   body:"#7d8aa0",body2:"#5f6d84",belly:"#cfd8e4",accent:"#e8873a",sky:"#8fc7e8",ground:"#407a3c",feat:["frill","horns"],
@@ -272,8 +316,8 @@ const ENEMIES=[
   body:"#3c9ab5",body2:"#2c7a92",belly:"#c2ecf7",accent:"#bfeef7",sky:"#a5d6f0",ground:"#448242",feat:["insectwings","legs","bigeyes"],
   atk:[[17,"wing","Gitter — Spur dazwischen!"],[16,"wing","Kreuz! Weiche aus!"],[18,"wing","Doppel-Diagonale!",.14],[21,"wing","Breites Kreuz!"],[19,"wing","Doppel-Diagonale!",.14],[22,"wing","V-Form — Mitte frei!"],[0,"wing","Flügel links!"],[1,"wing","Flügel rechts!"],[2,"leg","Bein-Schlag!"],
        [3,"leg","Bein-Schlag!"],[4,"bite","Biss in der Mitte!"],[7,"wing","Alle Flügel — Mitte frei!"],
-       [5,"leg","Steiles Bein!"],[6,"leg","Steiles Bein!"],[8,"wing","Flügel-Diagonale!"],
-       [9,"leg","Bein-Engpass!"],[10,"wing","Flügel-Kreuz!"],[11,"wing","Flügel-Kreuz!"],[15,"bite","Letzter Biss!"]]},
+       [5,"wind","Flügel-Wind!"],[6,"leg","Steiles Bein!"],[8,"wind","Wind-Diagonale!"],
+       [9,"leg","Bein-Engpass!"],[10,"wind","Wind-Kreuz!"],[11,"wing","Schnitt-Serie!"],[15,"wind","Letzter Flügel-Wind!"]]},
  {name:"Tyrannosaurus",sub:"Riesenbiss",desc:"Der König der Urzeit: riesiges Maul, kleine Arme, ein Brüllen wie Donner.",
   kind:"biped",scale:1.52,dist:130,dur:44,warn:0.72,reward:0,
   body:"#5a6e3c",body2:"#46562e",belly:"#d8e0b8",accent:"#f5f0dc",sky:"#86b8d8",ground:"#3a7538",feat:["bighead","tinyarms","spikes"],
@@ -283,19 +327,125 @@ const ENEMIES=[
        [9,"roar","Brüll-Engpass!"],[10,"bite","Kreuz-Biss!"],[11,"bite","Kreuz-Biss!"],[14,"bite","Letzter Riesenbiss!"]]},
  {name:"Vulkan-Titan",sub:"Lava, Hörner, Flügel",desc:"Der Boss der Urzeit: drei Phasen — erst Krallen und Biss, dann Lava, am Ende alles zugleich.",
   kind:"boss",scale:1.58,dist:140,dur:50,warn:0.78,reward:800,boss:true,
-  body:"#4a3436",body2:"#352426",belly:"#8a4a3a",accent:"#ff6b35",sky:"#c98a6b",ground:"#4a5c34",feat:["wings","horns","lava","spikes"],
+  body:"#4a3436",body2:"#352426",belly:"#8a4a3a",accent:"#ff6b35",sky:"#bd6a4d",ground:"#4c4030",feat:["wings","horns","lava","spikes"],
   atkP:[
    [[0,"claw","Titanen-Kralle links!"],[1,"claw","Titanen-Kralle rechts!"],[4,"bite","Titanen-Biss!"],
     [2,"tail","Titanen-Schwanz!"],[3,"tail","Titanen-Schwanz!"],[7,"claw","Doppel-Kralle — Mitte frei!"],
     [8,"bite","Biss-Diagonale!"],[10,"claw","Krallen-Kreuz!"]],
    [[0,"lava","Lava-Brocken links!"],[1,"lava","Lava-Brocken rechts!"],[4,"lava","Lava in der Mitte!"],
     [2,"wing","Feuerflügel!"],[3,"wing","Feuerflügel!"],[7,"lava","Lava links und rechts — Mitte frei!"],
-    [9,"lava","Lava-Engpass!"],[17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"lava","Lava-Kreuz!"],[11,"spike","Glut-Stachel!"]],
+    [9,"lava","Lava-Engpass!"],[17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"quake","Erdbeben-Kreuz!"],[11,"spike","Glut-Stachel!"]],
    [[9,"lava","Lava-Engpass!"],[8,"bite","Titanen-Biss-Diagonale!"],[7,"lava","Lava überall — Mitte frei!"],
     [10,"claw","Krallen-Kreuz!"],[11,"lava","Lava-Kreuz!"],[4,"roar","Titanen-Brüllen!"],
-    [17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"claw","Titanen-Kreuz!"],[18,"lava","Lava-Doppel-Diagonale!",.12],[14,"lava","Letzte Lava-Brocken!"],[15,"bite","Letzter Titanen-Biss!"]]]}
+    [17,"quake","Erdbeben-Gitter!"],[16,"claw","Titanen-Kreuz!"],[18,"lava","Lava-Doppel-Diagonale!",.12],[14,"lava","Letzte Lava-Brocken!"],[15,"bite","Letzter Titanen-Biss!"]]]}
 ];
 /*QA-DATA-END*/
+/* Finale-Kombo je Gegner (Constantin, 29.12.2026): eigenes Angriffs-Set
+   und eigene Kombi am Ende, passend zu Körper und Fähigkeiten —
+   Raptor Kralle/Sprung, Triceratops Horn-Ramme, Stegosaurus Schwanz/
+   Stachel, Pteranodon Sturzflug/Schnabel, Säbelzahn Biss/Sprung,
+   Ankylosaurus Keule, Mammut Stoßzahn/Stampfer/Rüssel, Riesenlibelle
+   Flügel-Wind/Schnitt-Serien, T-Rex Biss/Brüllen, Vulkan-Titan
+   Lava/Brocken/Erdbeben. Position/Winkel/Rhythmus variieren weiter. */
+const FINALE=[
+ [[17,"claw","Finale: Krallen-Gitter!"],[8,"jump","Finale: Sprung-Kralle!"],[16,"claw","Finale: Krallen-Kreuz!"],[2,"jump","Finale: Letzter Sprung!"]],
+ [[17,"horn","Finale: Horn-Gitter!"],[2,"ram","Finale: Kopfschild-Ramme!"],[16,"horn","Finale: Horn-Kreuz!"],[9,"ram","Finale: Letzte Ramme!"]],
+ [[17,"tail","Finale: Schwanz-Gitter!"],[2,"spike","Finale: Rückenstachel!"],[16,"tail","Finale: Schwanz-Kreuz!"],[9,"spike","Finale: Letzter Stachel!"]],
+ [[17,"wing","Finale: Flügel-Gitter!"],[8,"dive","Finale: Sturzflug!"],[16,"beak","Finale: Schnabel-Kreuz!"],[4,"dive","Finale: Letzter Sturzflug!"]],
+ [[17,"paw","Finale: Pranken-Gitter!"],[8,"jump","Finale: Sprung-Biss!"],[16,"bite","Finale: Biss-Kreuz!"],[4,"bite","Finale: Letzter Biss!"]],
+ [[17,"club","Finale: Keulen-Gitter!"],[2,"ram","Finale: Panzer-Ramme!"],[16,"club","Finale: Keulen-Kreuz!"],[9,"club","Finale: Letzte Keule!"]],
+ [[17,"tusk","Finale: Stoßzahn-Gitter!"],[12,"stomp","Finale: Stampfer!"],[16,"trunk","Finale: Rüssel-Kreuz!"],[9,"stomp","Finale: Letzter Stampfer!"]],
+ [[17,"wind","Finale: Wind-Gitter!"],[11,"wing","Finale: Schnitt-Serie!"],[16,"wind","Finale: Wind-Kreuz!"],[8,"bite","Finale: Letzter Biss!"]],
+ [[17,"bite","Finale: Biss-Gitter!"],[9,"roar","Finale: Brüll-Engpass!"],[16,"claw","Finale: Krallen-Kreuz!"],[4,"bite","Finale: Letzter Riesenbiss!"]],
+ [[17,"lava","Finale: Lava-Gitter!"],[16,"quake","Finale: Erdbeben-Kreuz!"],[7,"lava","Finale: Lava überall!"],[2,"wing","Finale: Feuerflügel!"],[17,"quake","Finale: Erdbeben-Gitter!"],[16,"lava","Finale: Lava-Kreuz!"],[4,"bite","Finale: Letzter Titanen-Biss!"]]];
+
+
+/* Zufällige Angriffspositionen und Winkel wie im Tofu-Spiel (Constantin,
+   29.12.2026): keine drei fixen Reihen, an die man sich gewöhnen kann.
+   Jede Linie entsteht kontinuierlich neu: x-Position über die ganze breite
+   Spur, Diagonal-Winkel, Abstände und Rhythmus variieren immer.
+   Fairness hart: Zuerst wird eine sichere Spur gewählt, die von Mallows
+   aktueller Position in Warn- plus Flugzeit erreichbar ist; die Linien
+   werden um sie herum gebaut und danach gegen Mallows echtes Polygon
+   nachgerechnet (sichere Breite + erreichbarer Anteil). Passt es nicht,
+   wird neu gewürfelt. Die Vorschau zeigt exakt diese Linien, der Angriff
+   fliegt vom Gegner exakt dorthin. */
+/*QA-RANDOM-START*/
+const RND_PY=.78,RND_PX=2.4; /* Mallows Höhe und Bewegungsraum ±2,40 (breites Feld) */
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
+ let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296;};}
+const RND_POLY=(()=>{const pts=[],w=1.15,h=1.35,r=.34,
+ cs=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,90],[-w/2+r,-h/2+r,180],[w/2-r,-h/2+r,270]];
+ for(const[cx,cy,a0]of cs)for(let i=0;i<=5;i++){const a=(a0+i/5*90)*Math.PI/180;
+  pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r});}return pts;})();
+function polySupport(nx,ny){let m=0;for(const p of RND_POLY)
+ m=Math.max(m,Math.abs(nx*p.x+ny*p.y));return m;}
+function lineSafeAt(lines,px){return lines.every(([ang,off])=>{
+ const nx=Math.cos(ang),ny=Math.sin(ang);let mn=1e9,mx=-1e9;
+ for(const p of RND_POLY){const v=nx*(px+p.x)+ny*(RND_PY+p.y)-off;
+  if(v<mn)mn=v;if(v>mx)mx=v;}
+ return mn>.02||mx<-.02;});} /* 2 cm Sicherheitsabstand, wie in der QA */
+function safeIntervals(lines){const out=[];let lo=null;
+ for(let px=-RND_PX;px<=RND_PX+1e-9;px+=.01){
+  if(lineSafeAt(lines,px)){if(lo===null)lo=px;}
+  else if(lo!==null){out.push([lo,px-.01]);lo=null;}}
+ if(lo!==null)out.push([lo,RND_PX]);return out;}
+function genAttackLines(gi,px,timeAvail,rng,last,diff){
+ const g=GEO[gi],family=gi===17?"grid":(gi===16||gi===21)?"cross":gi===22?"v"
+  :(g.lines||g.double!==undefined)?"double":"single";
+ const maxMove=3.4*timeAvail; /* konservativ: Finger + Reaktion, nicht die reine Physik */
+ const reachLo=Math.max(-RND_PX,px-maxMove),reachHi=Math.min(RND_PX,px+maxMove);
+ const tight=Math.min(.12,(diff||0)*.012); /* spätere Gegner etwas enger, nie unfair */
+ for(let attempt=0;attempt<240;attempt++){
+  let sx=reachLo+rng()*(reachHi-reachLo);
+  sx=Math.max(-2.05,Math.min(2.05,sx)); /* sichere Spur über die ganze breite Spur */
+  if(attempt<150&&Math.abs(sx-px)<.45&&rng()<.72)continue; /* meist muss Mallow sich bewegen */
+  const gap=()=>Math.max(.045,.07+rng()*.34-tight*rng());
+  const mk=(ang,side,gp)=>{const nx=Math.cos(ang),ny=Math.sin(ang);
+   return[ang,nx*sx+ny*RND_PY+side*(polySupport(nx,ny)+gp)];};
+  let lines=[];
+  if(family==="single"){
+   let ang=(rng()*2-1)*1.0; /* kontinuierlich: senkrecht bis steile Diagonale */
+   lines=[mk(ang,rng()<.5?-1:1,gap())];
+  }else if(family==="double"){
+   const mag=gi>=18?.45+rng()*.5:rng()*.8,ang=(rng()<.5?-1:1)*mag;
+   lines=[mk(ang,-1,gap()),mk(ang,1,gap())]; /* Korridor um die sichere Spur, Abstände variieren */
+  }else if(family==="cross"||family==="v"){
+   const a1=.42+rng()*.58,a2=-(.42+rng()*.58); /* beide Winkel unabhängig variiert */
+   const s1=rng()<.5?-1:1,s2=family==="v"?-s1:(rng()<.5?-1:1);
+   lines=[mk(a1,s1,gap()),mk(a2,s2,gap())];
+  }else{ /* Gitter: drei Linien, sicherer Korridor links oder rechts der Mitte */
+   const a=(rng()*2-1)*.16,nx=Math.cos(a),ny=Math.sin(a),h=polySupport(nx,ny);
+   const cw=.78+rng()*.2-tight; /* halbe Korridorbreite, variiert */
+   const gp=Math.max(.05,cw*nx-h);
+   lines=[mk(a,-1,gp),mk(a,1,gp)];
+   const side=rng()<.5?-1:1,spacing=1.25+rng()*.65;
+   const x3=sx+side*(cw+spacing),a3=a+(rng()*2-1)*.07;
+   lines.push([a3,Math.cos(a3)*x3+Math.sin(a3)*RND_PY]);
+  }
+  /* Linien müssen im Spielfeld sichtbar sein und Mallow wirklich bedrohen */
+  let ok=true,threat=9;
+  for(const[ang,off]of lines){const nx=Math.cos(ang),ny=Math.sin(ang);
+   if(Math.abs(nx)<.3){ok=false;break;}
+   const xAt=(off-ny*RND_PY)/nx;
+   if(xAt<-3.05||xAt>3.05){ok=false;break;}
+   threat=Math.min(threat,Math.abs(nx*px+ny*RND_PY-off));}
+  if(!ok||threat>1.5)continue;
+  /* Keine Wiederholung des letzten Musters (Position und Winkel) */
+  if(last&&last.length===lines.length&&lines.every(([ang,off],i)=>
+   Math.abs(ang-last[i][0])<.09&&Math.abs(off-last[i][1])<.2))continue;
+  /* Harte Fairness-Nachrechnung am echten Polygon */
+  const iv=safeIntervals(lines).find(([lo,hi])=>hi-lo>=.34&&
+   Math.min(hi,reachHi)-Math.max(lo,reachLo)>=.18&&sx>=lo-.02&&sx<=hi+.02);
+  if(!iv)continue;
+  return{lines,safeCx:sx,safeWidth:iv[1]-iv[0],fallback:false};}
+ /* Rückfall (praktisch nie): bekanntes sicheres Grundmuster, leicht enger */
+ const lines=g.lines?g.lines.map(([ang,off])=>[ang,off*.97])
+  :[[g.ang,g.off*.97],...(g.double!==undefined?[[g.ang,g.double*.97]]:[])];
+ const iv=safeIntervals(lines).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]||[-.2,.2];
+ return{lines,safeCx:(iv[0]+iv[1])/2,safeWidth:iv[1]-iv[0],fallback:true};}
+/*QA-RANDOM-END*/
 
 /* ---------- Spielstand: Fortschritt, Sterne, Rhodium, Gold ----------
    Rhodium: wertvolle Skin-Währung, nur nach dem Bossfight (später Werbung/Echtgeld).
@@ -327,24 +477,29 @@ function persist(){if(DEMO)return;try{localStorage.setItem(SAVE_KEY,JSON.stringi
 
 /* ---------- Spielzustand ---------- */
 const G={state:"start",enemyIdx:0,selected:0,dist:0,total:100,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
- attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,freeze:false,
+ attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,freeze:false,lastLines:null,lastType:null,lastGi:-1,finale:0,finaleDone:false,finaleQueue:[],
  sound:localStorage.getItem("dgs-sound")!=="0"};
+/* Zufallsquelle für Angriffspositionen/Winkel/Rhythmus; ?seed= macht Demo-Screenshots reproduzierbar */
+const gameRng=PARAMS.get("seed")!==null?mulberry32(parseInt(PARAMS.get("seed"),10)||1):Math.random;
 const enemy=()=>ENEMIES[G.enemyIdx];
 function attackList(){const e=enemy();return e.boss?e.atkP[G.phase-1]:e.atk;}
-/* Spätere Gegner schneiden etwas enger — die sichere Spur bleibt immer bestehen (QA-geprüft). */
-function attackFactor(multi){let f=1-G.enemyIdx*0.015;if(enemy().boss&&G.phase===3)f*=0.97;
- return multi?Math.max(.96,f):f;}
 function warnTime(){return enemy().warn-(enemy().boss?(G.phase-1)*0.05:0);}
 /* Pause nach einem Angriff: kurz, wird über Gegner und Levelverlauf kürzer (Eskalation).
    Ketten-Angriffe (4. Listeneintrag) folgen fast sofort als zweiter Schlag. */
-function attackGap(chain){if(chain!==undefined)return Math.max(0,chain-.16);
+function attackGap(chain){
+ /* Finale-Kombo: Angriffe kurz hintereinander, Rhythmus variiert */
+ if(G.finaleQueue.length||G.finale>0)return .1+gameRng()*.09;
+ if(chain!==undefined)return Math.max(0,chain-.16);
  const prog=G.dist/G.total;
  /* Flug vom Gegner dauert 0,32 s statt 0,16 s: Pause entsprechend kürzer,
-    damit Angriffsdichte und Zyklus unverändert bleiben. */
- return Math.max(.10,.62-G.enemyIdx*.04-prog*.34-(enemy().boss?(G.phase-1)*.07:0));}
+    damit Angriffsdichte und Zyklus unverändert bleiben. Der Rhythmus
+    variiert zusätzlich zufällig um ±18 % (Mittelwert bleibt), damit man
+    sich nicht an einen festen Takt gewöhnen kann. */
+ const base=Math.max(.10,.62-G.enemyIdx*.04-prog*.34-(enemy().boss?(G.phase-1)*.07:0));
+ return Math.max(.08,base*(.82+gameRng()*.36));}
 function resetGame(){resetPlayer();const e=enemy();
- Object.assign(G,{dist:0,total:e.dist,px:0,tx:0,score:0,combo:0,bestCombo:0,
-  attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false});
+ Object.assign(G,{dist:0,total:e.dist,px:0,tx:0,score:0,combo:0,bestCombo:0,lastLines:null,
+  attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,lastType:null,lastGi:-1,finale:0,finaleDone:false,finaleQueue:[]});
  $("endCard").hidden=true;$("pauseCard").hidden=true;$("warn").style.opacity=0;updateHud();}
 function popup(txt,col){const p=$("popup");p.textContent=txt;p.style.color=col||"#ffd23f";
  p.animate([{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"scale(1.12)",offset:.25},{opacity:1,transform:"scale(1)",offset:.6},{opacity:0,transform:"scale(1)"}],{duration:1100,easing:"ease-out"});}
@@ -376,8 +531,8 @@ if(navigator.vibrate)G.vib=ms=>{try{navigator.vibrate(ms);}catch(e){}};else G.vi
 function starStr(n){return"★".repeat(n)+"☆".repeat(3-n);}
 function renderSelect(){
  const done=SAVE.stars.filter(s=>s>0).length,totalStars=SAVE.stars.reduce((a,b)=>a+b,0);
- $("progressLine").innerHTML="<span class=\'rhIcon\'></span> "+SAVE.rhodium+" Rhodium · <span class=\'goldIcon\'></span> "+SAVE.gold+" Gold · ⭐ "+totalStars+"/30 · Besiegt: "+done+"/10"+
-  (SAVE.worldDone?" · 🏆 Welt abgeschlossen!":"");
+ $("menuCurrencies").innerHTML="<span class=\'rhIcon\'></span> "+SAVE.rhodium+" · <span class=\'goldIcon\'></span> "+SAVE.gold;
+ $("progressLine").textContent="⭐ "+totalStars+"/30 · "+done+"/10"+(SAVE.worldDone?" · 🏆":"");
  const grid=$("enemyGrid");grid.innerHTML="";
  ENEMIES.forEach((e,i)=>{
   const locked=i>=SAVE.unlocked,b=document.createElement("button");
@@ -388,16 +543,18 @@ function renderSelect(){
    $("selectHint").textContent="";G.selected=i;G.enemyIdx=i;resetGame();renderSelect();beep(660,.08,"triangle",.08);};
   grid.appendChild(b);});
  const e=ENEMIES[G.selected];
- $("detailBox").innerHTML="<b>"+(e.boss?"👑 ":"")+e.name+"</b> &nbsp;·&nbsp; "+e.sub+"<br>"+e.desc+"<br><b style='font-size:14px;color:#ffd23f'>"+(e.boss?"+"+e.reward+" Rhodium nach dem Bossfight · Gold nach Leistung":"Gold nach Leistung · Rhodium nur nach dem Bossfight")+" · "+e.dist+" m</b>"+(SAVE.stars[G.selected]>0?" · "+starStr(SAVE.stars[G.selected]):"");
+ $("detailBox").innerHTML="<b>"+(e.boss?"👑 ":"")+e.name+"</b> &nbsp;·&nbsp; "+e.sub+"<br><b style='font-size:13px;color:#ffd23f'>"+(e.boss?"+"+e.reward+" Rhodium nach dem Bossfight · Gold nach Leistung":"Gold nach Leistung · Rhodium nur nach dem Bossfight")+" · "+e.dist+" m</b>"+(SAVE.stars[G.selected]>0?" · "+starStr(SAVE.stars[G.selected]):"");
  $("playBtn").textContent=e.boss?"▶ Boss kämpfen":"▶ Spielen";}
-function showSelect(){G.state="start";document.querySelector(".hud").style.visibility="hidden";document.querySelector(".controls").style.visibility="hidden";G.enemyIdx=G.selected;resetGame();G.dist=G.total*.42;
+function showSelect(){G.state="start";G.px=-1.15;G.tx=-1.15;document.querySelector(".hud").style.visibility="hidden";document.querySelector(".controls").style.visibility="hidden";G.enemyIdx=G.selected;resetGame();G.dist=G.total*.42;
  $("startCard").hidden=false;$("endCard").hidden=true;$("pauseCard").hidden=true;renderSelect();updateHud();}
 
 /* ---------- Welt zeichnen (Urzeit, eigene Low-Poly-Modelle) ---------- */
 const C={stone:hex("#9a958c"),stone2:hex("#857f75"),trunk:hex("#6b4a2b"),leaf:hex("#2e6b34"),
  leaf2:hex("#3f8a3d"),mallow:hex("#ffffff"),mallowSide:hex("#f3e9e4"),pink:hex("#ff8fb5"),
  pinkDeep:hex("#ff5c8a"),black:hex("#1c1c22"),claw:hex("#f5f0dc"),red:hex("#ff2e3e"),
- warn:hex("#ff4757"),rock:hex("#7d766b"),volcano:hex("#6e6259"),lava:hex("#ff6b35"),bone:hex("#efe6cf")};
+ warn:hex("#ff4757"),rock:hex("#7d766b"),volcano:hex("#6e6259"),lava:hex("#ff6b35"),bone:hex("#efe6cf"),
+ basalt:hex("#5d5148"),basalt2:hex("#4c423a"),crater:hex("#33261f"),
+ smoke:hex("#cfd6da"),smoke2:hex("#aeb8bd"),smokeDark:hex("#8d9296")};
 function insidePoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
  const a=poly[i],b=poly[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins;}return ins;}
 function enemyZ(){const t=G.dist/G.total;return -25+19*Math.pow(t,.82);} /* -25 → -6: Gegner von Anfang an groß, wächst sichtbar */
@@ -412,8 +569,8 @@ function drawMallow(){
  const hop=Math.abs(Math.sin(G.time*9.5))*.15*run;
  const wob=1+Math.sin(G.time*19)*.05*run;
  const tilt=Math.max(-.22,Math.min(.22,(G.tx-G.px)*-.35));
- const hurt=G.hurt>0;const mz=G.state==="takedown"?-Math.min(1,G.takedownT*1.6)*3.2:0;
- const my=PLAYER_Y+hop+(G.state==="takedown"?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:0);
+ const hurt=G.hurt>0;const mz=G.state==="takedown"?-Math.min(1,G.takedownT*1.6)*3.2:G.state==="start"?-2.4:0;
+ const my=PLAYER_Y+hop+(G.state==="takedown"?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:G.state==="start"?2.75:0);
  flatDisc(G.px,.045,mz,.62-hop*.9,hex("#4a3a28"),18);
  drawPrism(playerPoly,G.px,my,mz,.62,hurt?hex("#fff0f4"):C.mallow,C.mallowSide,C.pink,wob,tilt);
  const armSwing=Math.sin(G.time*9.5)*.55*run;
@@ -424,17 +581,18 @@ function drawMallow(){
  disc(G.px+CORE.x-.07,my+CORE.y+.08,mz+.36,.03,hex("#ffffff"),8);
  const ey=my+.38,ex=.24;
  if(G.state==="lose"){for(const s of[-1,1]){box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,.7);box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,-.7);}}
- else{for(const s of[-1,1])if(insidePoly(playerPoly,s*ex,ey-PLAYER_Y))disc(G.px+s*ex,ey,mz+.34,.06,C.black,10);}
+ else{for(const s of[-1,1])if(insidePoly(playerPoly,s*ex,ey-my))disc(G.px+s*ex,ey,mz+.34,.06,C.black,10);}
  box(G.px,my-.38,mz+.34,.2,.045,.05,C.black,hurt?.25:0);
  for(const s of[-1,1])if(insidePoly(playerPoly,s*.42,.08))disc(G.px+s*.42,my+.08,mz+.33,.09,hex("#ffc2d4"),10);
  const step=Math.sin(G.time*9.5)*.16*run;
- box(G.px-.28,.07+Math.max(0,step),mz+.05+step*.55,.3,.14,.46,C.pinkDeep);
- box(G.px+.28,.07+Math.max(0,-step),mz+.05-step*.55,.3,.14,.46,C.pinkDeep);
+ const footY=G.state==="start"?2.82:.07;
+ box(G.px-.28,footY+Math.max(0,step),mz+.05+step*.55,.3,.14,.46,C.pinkDeep);
+ box(G.px+.28,footY+Math.max(0,-step),mz+.05-step*.55,.3,.14,.46,C.pinkDeep);
  for(const pc of pieces)drawPrism(pc.poly,pc.x,pc.y,pc.z,.6,C.mallow,C.mallowSide,C.pink,1,pc.rot);}
 
 /* Gegner-Modell je Art; pose = Angriffspose während der Warnung */
-function drawEnemy(z,fall,pose,throwP=0){
- const e=enemy(),s=e.scale*1.16,B=hex(e.body),B2=hex(e.body2),BEL=hex(e.belly),ACC=hex(e.accent);
+function drawEnemy(z,fall,pose,throwP=0,eOverride=null){
+ const e=eOverride||enemy(),s=e.scale*1.16,B=hex(e.body),B2=hex(e.body2),BEL=hex(e.belly),ACC=hex(e.accent);
  const hover=(e.kind==="flyer"||e.kind==="insect")?1.45+Math.sin(G.time*4)*.14:0;
  const tilt=fall*1.35,lift=fall*.4,bob=Math.sin(G.time*3.2)*.05;
  const R=(x,y,zz)=>{const q=rot([x*s,(y+bob)*s,zz*s],0,0,tilt);return[q[0],hover+lift+q[1],z+q[2]];};
@@ -454,7 +612,7 @@ function drawEnemy(z,fall,pose,throwP=0){
   bx(0,1.95,-.1,1.7,1.9,1.15,B,.06);bx(0,1.8,.42,1.15,1.5,.35,BEL,.06);
   bx(0,1.55,-1.5,.55,.55,2.2,B2,0,.5);bx(0,1.15,-2.9,.3,.3,1.4,B2,0,.35);
   for(let i=0;i<5;i++)bx(0,3.0-i*.16,.25-i*.42,.16,.55-i*.05,.3,e.boss?ACC:B2,-.3);
-  const raise=pose?-.95+1.55*throwP:Math.sin(G.time*3.2)*.15,armL=e.feat.includes("tinyarms")?.55:1.15;
+  const raise=pose?-1.3+1.9*throwP:Math.sin(G.time*3.2)*.15,armL=e.feat.includes("tinyarms")?.55:1.15; /* Pfote sichtbar hoch in der Warnphase, schwingt beim Abwurf durch */
   for(const sd of[-1,1]){bx(sd*1.05,2.15,.35,.34,armL,.34,B,sd*(.5+(pose&&sd===pose?raise:0)));
    for(let i=-1;i<=1;i++)bx(sd*1.45+i*.13,2.15-armL/2+(pose&&sd===pose?-raise*.7:0),.55,.1,.42,.1,C.claw,sd*.3);}
   const hs=e.feat.includes("bighead")?1.32:1,hy=3.35+(pose?-.14+.28*throwP:0);
@@ -467,8 +625,10 @@ function drawEnemy(z,fall,pose,throwP=0){
    bx(-.35,2.25,.62,.13,.85,.08,ACC,.35);bx(.42,1.65,.62,.13,.7,.08,ACC,-.3);
    bx(.2,3.62,.86,.11,.5,.08,ACC,.5);discR(0,2.0,.63,.17,ACC);discR(-.5,1.25,.6,.11,C.lava);discR(.55,2.55,.6,.1,C.lava);}
  }else if(e.kind==="quad"){
-  for(const sx of[-1,1])for(const sz of[-1,1]){bx(sx*.68,.65,sz*.62-.25,.4,1.3,.42,B2,sx*.06);
-   bx(sx*.7,.1,sz*.62-.05,.48,.2,.62,B);}
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+   const pawUp=pose&&sx===pose&&sz>0?1-throwP:0; /* Vorderpfote sichtbar heben (Teaser) */
+   bx(sx*.68,.65+pawUp*.5,sz*.62-.25+pawUp*.25,.4,1.3,.42,B2,sx*(.06+pawUp*.55));
+   bx(sx*.7,.1+pawUp*1.05,sz*.62-.05+pawUp*.45,.48,.2,.62,B,pawUp*.4);}
   bx(0,1.95,-.35,1.95,1.65,2.1,B);bx(0,1.55,.62,1.35,1.05,.35,BEL);
   bx(0,2.05,-1.75,.4,.4,1.1,B2,0,.45); /* Schwanz */
   const hy=2.45+(pose?-.22+.38*throwP:0);
@@ -507,7 +667,7 @@ function drawEnemy(z,fall,pose,throwP=0){
  }else if(e.kind==="insect"){
   for(const sd of[-1,1]){triR([sd*.3,2.75,-.2],[sd*2.7,3.55,-.55],[sd*2.25,2.45,-.45],ACC);
    triR([sd*.3,2.4,-.2],[sd*2.3,2.2,-.5],[sd*1.7,1.55,-.4],ACC);
-   for(let i=0;i<3;i++)bx(sd*.75,1.75-i*.32,.25-i*.3,.13,1.25,.13,B2,sd*(.75-i*.18));}
+   for(let i=0;i<3;i++)bx(sd*.75,1.75-i*.32+(pose&&sd===pose&&i===0?.45*(1-throwP):0),.25-i*.3,.13,1.25,.13,B2,sd*(.75-i*.18+(pose&&sd===pose&&i===0?.5*(1-throwP):0)));}
   bx(0,2.35,0,.72,1.05,.95,B);bx(0,1.35,-.55,.42,1.5,.5,B2,0,.45);
   for(let i=0;i<3;i++)bx(0,1.75-i*.42,-.35-i*.22,.5-i*.06,.16,.55,ACC,0,.45);
   const hy=3.2+(pose?-.18+.3*throwP:0);
@@ -522,10 +682,9 @@ function drawEnemy(z,fall,pose,throwP=0){
    Gegenwart/Zukunft/Alien; alle anderen Zeitalter greifen zeitalterpassend an
    (Urzeit Kralle/Staub/Lava, Ägypten Klingen/Sand, Mittelalter Schwerter/Pfeile,
    Piraten Kanonen/Säbel, Wilder Westen Kugeln/Peitsche).
-   Vereinfacht statt mehr Details: Die Warnung ist ein dunkler Schattenstreifen
-   am Boden exakt auf der Schnittlinie plus wenige rote Warn-Dreiecke.
-   Keine vertikalen Stabsegmente — die wirkten wie ein Holzzaun und waren
-   schlechter lesbar. Der Hieb selbst ist eine klare physische Form. */
+   Vorschau clean wie im Tofu-Video: nur eine dünne helle Linie in der Luft
+   vom Gegner zum Einschlagpunkt, nichts am Boden. Der Hieb selbst ist
+   eine klare physische Form. */
 
 /* Angriffe kommen sichtbar VOM GEGNER auf Mallow zu (Constantin, 29.12.2026):
    Nach der Warnphase startet jede Form am Körperteil des Gegners (Kralle an der
@@ -554,6 +713,10 @@ function attackOrigin(type,e,side,ez){
  else if(type==="stomp")a=[side*.7,.25,.85];
  else if(type==="wing")a=[side*2.35,e.kind==="boss"?3.25:3.05,-.3];
  else if(type==="lava")a=[side*.35,2.3,.8];
+ else if(type==="jump")a=[side*.9,.9,.95];
+ else if(type==="dive")a=[0,2.7,1.6];
+ else if(type==="wind")a=[side*2.35,3.05,-.3];
+ else if(type==="quake")a=[side*.5,.35,.9];
  return[a[0]*s,hover+a[1]*s,ez+a[2]*s];}
 /* Zielpunkt: Mitte der gewarnten Schnittlinie auf Mallows Höhe, Tiefe 0 */
 function attackTarget(ang,off){const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx;
@@ -563,31 +726,13 @@ function attackTarget(ang,off){const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty
 const ASTYLE={claw:["#f5f0dc",.13],horn:["#e8dcc0",.16],spike:["#e8dcc0",.15],wing:["#c9b18a",.3],
  beak:["#e8a04c",.15],bite:["#ffffff",.1],paw:["#c98a4a",.26],tail:["#8a9a5a",.22],
  club:["#6e5a40",.25],ram:["#a8a294",.28],tusk:["#f2e8d0",.15],trunk:["#8a6c4e",.23],
- stomp:["#9a7a52",.3],leg:["#7a9a8a",.13],roar:["#d8c9a0",.2],lava:["#ff6b35",.26]};
+ stomp:["#9a7a52",.3],leg:["#7a9a8a",.13],roar:["#d8c9a0",.2],lava:["#ff6b35",.26],
+ jump:["#f5f0dc",.13],dive:["#e8a04c",.15],wind:["#bfeef7",.3],quake:["#ff8a4a",.3]};
 const DUST=hex("#c9b088"),DUST2=hex("#a98f66"),SHADOW=hex("#4a3826"),SCRATCH=hex("#5d4128"),
- BONE=hex("#f7efdb"),BONESH=hex("#d8c9a8"),ROCKD=hex("#3d2c2c"),EMBER=hex("#ffb03a"),
- STRIP=hex("#57402c"); /* dunkler Schatten, farblich mit dem Erdpfad vermischt = halbtransparent */
+ BONE=hex("#f7efdb"),BONESH=hex("#d8c9a8"),ROCKD=hex("#3d2c2c"),EMBER=hex("#ffb03a");
 function lineQuad(cx,cy,z,nx,ny,w,L,col){const tx=-ny,ty=nx;
  quad([cx-tx*L-nx*w,cy-ty*L-ny*w,z],[cx+tx*L-nx*w,cy+ty*L-ny*w,z],
       [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],col);}
-/* Warnung: EIN dunkler Schattenstreifen am Boden, exakt dort, wo die
-   Schnittlinie den Boden trifft (x = off/nx), dazu drei rote Dreiecke,
-   die auf Mallow zeigen. Sonst nichts — in 0,3 s lesbar. */
-function warnStrip(ang,off){
- const nx=Math.cos(ang);
- const gx=Math.max(-3.4,Math.min(3.4,Math.abs(nx)>.25?off/nx:(off>=0?3.4:-3.4)));
- const w=.17+Math.sin(G.time*14)*.02;
- quad([gx-w,.13,1.2],[gx+w,.13,1.2],[gx+w,.13,-5.2],[gx-w,.13,-5.2],STRIP);
- for(const z of[-.85,-2.15])
-  tri([gx-.17,.145,z-.2],[gx+.17,.145,z-.2],[gx,.145,z+.24],C.warn);
- /* Zwei rote Dreiecke direkt auf der Schnittlinie, Spitzen zur Mitte:
-    so bleibt auch eine Diagonale/ein Kreuz exakt lesbar. */
- const ny=Math.sin(ang),tx=-ny,ty=nx;
- let cx=nx*off,cy=ny*off;const t0=tx*(0-cx)+ty*(PLAYER_Y-cy);cx+=tx*t0;cy+=ty*t0;
- for(const e of[-1,1])
-  tri([cx+tx*e*.34,cy+ty*e*.34,.55],
-      [cx+tx*e*.66+nx*.16,cy+ty*e*.66+ny*.16,.55],
-      [cx+tx*e*.66-nx*.16,cy+ty*e*.66-ny*.16,.55],C.warn);}
 /* Kralle/Pranke: drei helle, gebogene Kratzbögen mit dunkler Schattenkante */
 function clawArcs(cx,cy,z,nx,ny,L,k=1,pal=null){
  const tx=-ny,ty=nx;
@@ -629,30 +774,42 @@ function lavaChunks(cx,cy,z,nx,ny,L,k=1,pal=null){
   disc(px,py,z,r,pal?pal.shadow:ROCKD,9);
   disc(px,py,z+.03,r*.52,pal?pal.main:C.lava,8);
   disc(px+nx*.08*k,py+ny*.08*k,z+.05,r*.24,pal?pal.light:EMBER,7);}}
-/* Angriffs-Vorschau wie im Tofu-Spiel (Constantin, 29.12.2026): Vor dem Abwurf
-   zeigt eine pulsierende Geister-Silhouette exakt Form und Linie des kommenden
-   Angriffs an der Schnittlinie — zeitalterpassend (Urzeit: Kralle/Horn/Zahnreihen/
-   Lava als Form), in Warnrot als UI lesbar. Der echte Angriff fliegt danach vom
-   Gegner und trifft exakt in der Vorschau ein. Halbtransparenz wird durch helle
-   Warnfarben simuliert (Renderer ohne Alpha), Puls durch Farbwechsel + Skalierung. */
-const GHOST={main:hex("#ff7b88"),shadow:hex("#c23b4a"),light:hex("#ffc2c9")},
- GHOST2={main:hex("#ffb3ba"),shadow:hex("#e05a68"),light:hex("#ffe0e4")};
 function drawAttackShape(type,cx,cy,z,nx,ny,L,k,col,pal){
  if(type==="lava")lavaChunks(cx,cy,z,nx,ny,L,k,pal);
  else if(type==="bite")teethBand(cx,cy,z,nx,ny,L,k,pal);
  else if(type==="claw"||type==="paw")clawArcs(cx,cy,z,nx,ny,L,k,pal);
- else if(["horn","spike","beak","tusk","leg"].includes(type))boneThrust(cx,cy,z,nx,ny,L,pal?pal.main:col,k,pal);
+ else if(type==="jump")clawArcs(cx,cy,z,nx,ny,L,k,pal);
+ else if(type==="quake")lavaChunks(cx,cy,z,nx,ny,L,k,pal);
+ else if(["horn","spike","beak","tusk","leg","dive"].includes(type))boneThrust(cx,cy,z,nx,ny,L,pal?pal.main:col,k,pal);
  else dustCloud(cx,cy,z,nx,ny,L,k,pal);}
+/* Vorschau wie im Tofu-Spiel (Constantin, 29.12.2026, Video-Korrektur):
+   NICHTS am Boden, keine Dreiecke, keine klobigen Geister-Formen. Nur eine
+   dünne, elegante, helle Linie in der Luft vom Gegner/der Hand zum
+   Einschlagpunkt, dort im exakten Schnittwinkel weitergeführt — sonst
+   clean. Bei Mehrfach-Angriffen mehrere dünne Linien, das Gitter wirkt
+   als feines Drahtgitter. Der Angriff selbst folgt exakt dieser Linie:
+   Er fliegt vom Gegner zum Ziel und trifft im gezeigten Winkel ein. */
+const PREVIEW_LINE=hex("#ffffff"),PREVIEW_SOFT=hex("#ffd9e0");
+function thinLine(p1,p2,w,col){const dx=p2[0]-p1[0],dy=p2[1]-p1[1],
+ l=Math.hypot(dx,dy)||1,px=-dy/l*w,py=dx/l*w;
+ quad([p1[0]-px,p1[1]-py,p1[2]],[p1[0]+px,p1[1]+py,p1[2]],
+      [p2[0]+px,p2[1]+py,p2[2]],[p2[0]-px,p2[1]-py,p2[2]],col);}
 function drawPreview(a){
- const pulse=.5+.5*Math.sin(G.time*15),pal=pulse>.5?GHOST:GHOST2;
- const L=1.08*(1+.05*Math.sin(G.time*15)),k=L/1.08;
- for(const[ang,off]of a.lines){const nx=Math.cos(ang),ny=Math.sin(ang);
+ const pulse=.5+.5*Math.sin(G.time*15);
+ a.lines.forEach(([ang,off],i)=>{const nx=Math.cos(ang),ny=Math.sin(ang);
   const[cx,cy]=attackTarget(ang,off);
-  drawAttackShape(a.type,cx,cy,.48,nx,ny,L,k,null,pal);}}
+  const side=off>0?1:off<0?-1:(i%2?1:-1);
+  const from=a.from?a.from[i]:attackOrigin(a.type,enemy(),side,enemyZ());
+  const o=[from[0]+cx*.22,from[1],from[2]]; /* gleicher Start wie beim Abwurf */
+  /* Dünne helle Linie vom Gegner zum Einschlagpunkt */
+  thinLine(o,[cx,cy,.48],.045,PREVIEW_SOFT);
+  thinLine(o,[cx,cy,.5],.02+.006*pulse,PREVIEW_LINE);
+  /* Am Ziel im exakten Schnittwinkel weitergeführt (feine Linie) */
+  lineQuad(cx,cy,.47,nx,ny,.055,1.7,PREVIEW_SOFT);
+  lineQuad(cx,cy,.5,nx,ny,.026+.007*pulse,1.7,PREVIEW_LINE);});}
 function drawAttack(){
  if(!G.attack)return;const a=G.attack,[colHex]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
- for(const[ang,off]of a.lines)warnStrip(ang,off); /* Warn-Schatten bleibt bis zum Treffer */
- drawPreview(a); /* Geister-Vorschau bleibt als Zielmarke bis zum Treffer */
+ drawPreview(a); /* dünne helle Vorschau-Linie bleibt als Zielmarke bis zum Treffer */
  if(a.phase==="warn")return;
  /* Physische Form fliegt vom Gegner auf Mallow zu, wird perspektivisch größer
     und trifft exakt an der gewarnten Schnittlinie ein (Ziel = attackTarget). */
@@ -665,13 +822,58 @@ function drawAttack(){
   /* Scheinbare Größe teilweise ausgleichen, damit die Herkunft am Gegner lesbar ist */
   const L=1.08*Math.pow(Math.max(1,(CAM.z-z)/CAM.z),.55),k=L/1.08;
   drawAttackShape(a.type,cx,cy,z,nx,ny,L,k,col,null);});}
+/* Kulissen-Regel für alle Welten (Constantin, 29.12.2026): Jede Welt hat
+   einen ikonischen Ort im Hintergrund oder seitlich, normale Gegner kämpfen
+   auf dem Weg davor, und der Bossfight findet AM ikonischen Ort statt —
+   Urzeit Vulkan, Eiszeit Gletscher/Eisberg (Mammut gehört dorthin, in
+   Welt 1 bleibt es vorerst Gegner; Boss am Gletscher), Ägypten Pyramide,
+   Piraten Strand von Havanna mit Schiff
+   im Hintergrund, Mittelalter Burg, Wilder Westen Westernstadt, Gegenwart
+   Großstadt, Zukunft Neon-Metropole, Alien Planet/Raumschiff. Der Boss
+   wirkt als Teil des Ortes. */
+/* Vulkan: Kegel mit abgeflachtem Krater, Lava-Streifen am Hang, Rauchwolke
+   und leichtem Glühen im Krater. Eigene Low-Poly-Konstruktion. */
+function drawVolcano(cx,cz,r,h,boss){
+ const seg=14,topR=r*.34;
+ /* Glühen hinter dem Krater */
+ disc(cx,h+.4,cz-1.2,r*.3,boss?hex("#ff8a4a"):hex("#ffb37a"),18);
+ /* Kegel (Kegelstumpf), Segmente leicht abwechselnd schattiert */
+ for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+  quad([cx+Math.cos(a1)*r,0,cz+Math.sin(a1)*r],[cx+Math.cos(a2)*r,0,cz+Math.sin(a2)*r],
+       [cx+Math.cos(a2)*topR,h,cz+Math.sin(a2)*topR],[cx+Math.cos(a1)*topR,h,cz+Math.sin(a1)*topR],
+       i%2?C.basalt:C.basalt2);}
+ /* Krater: dunkle Öffnung mit Lava-See und Glut-Kern */
+ flatDisc(cx,h+.02,cz,topR*1.02,C.crater,18);
+ flatDisc(cx,h+.06,cz,topR*.72,C.lava,16);
+ flatDisc(cx,h+.1,cz,topR*.4,hex("#ffb03a"),12);
+ /* Lava-Streifen den Hang hinunter (Vorderseite, zur Kamera) */
+ for(const[t,w0]of[[-.55,.5],[0,.72],[.55,.5],[-1.05,.34],[1.05,.34]]){
+  const dir=[Math.sin(t),Math.cos(t)],perp=[Math.cos(t),-Math.sin(t)];
+  const P=(s,w)=>{const rad=topR+(r*.94-topR)*s;
+   return[cx+dir[0]*rad+perp[0]*w,h*(1-s)+.06,cz+dir[1]*rad+perp[1]*w+.12];};
+  quad(P(.04,-w0*.5),P(.04,w0*.5),P(.92,w0),P(.92,-w0),C.lava);
+  quad(P(.04,-w0*.2),P(.04,w0*.2),P(.8,w0*.42),P(.8,-w0*.42),hex("#ffb03a"));}
+ /* Rauchwolke über dem Krater, leicht driftend */
+ const puffs=boss?6:5;
+ for(let i=0;i<puffs;i++){const drift=Math.sin(G.time*.35+i*1.7)*.5-i*.55;
+  disc(cx+drift,h+1.0+i*(boss?1.0:.95),cz-.4-i*.3,(1.35+i*.65)*(boss?1.1:.95),
+   i%2?(boss?C.smokeDark:C.smoke2):(boss?C.smoke2:C.smoke),14);}
+ /* Lava-Pool am Fuß */
+ flatDisc(cx+r*.45,.05,cz+r*.78,r*.22,C.lava,14);
+ flatDisc(cx+r*.45,.08,cz+r*.78,r*.13,hex("#ffb03a"),12);}
 function drawWorld(){
- verts=[];const e=enemy(),ez=enemyZ(),prog=G.dist/G.total*100;
+ verts=[];const menu=G.state==="start";
+ /* Hero-Szene im Menü: Mallow vorne groß, Raptor und Vulkan dahinter */
+ const e=menu?ENEMIES[0]:enemy(),ez=menu?-14.5:enemyZ(),prog=G.dist/G.total*100;
  quad([-85,-2,-95],[85,-2,-95],[85,55,-95],[-85,55,-95],hex(e.sky));
- disc(-22,15,-92,3.8,hex("#fff3b0"),20);
- pyramid(27,0,-84,19,e.boss?26:22,C.volcano);pyramid(27,e.boss?20.5:17,-84,5,5,C.lava);
- if(e.boss){pyramid(27,11,-83,2.4,10,C.lava);} /* Lava-Strom am Vulkan */
- pyramid(-34,0,-80,15,15,hex("#5b7a52"));pyramid(44,0,-74,12,10,hex("#5b7a52"));pyramid(-48,0,-70,10,8,hex("#4c6e46"));pyramid(56,0,-66,9,7,hex("#4c6e46"));
+ disc(e.boss?11:10,e.boss?14:16.5,-92,3.8,e.boss?hex("#ffb37a"):hex("#fff3b0"),20);
+ /* Ikonischer Ort Welt 1: der Vulkan. Normale Gegner: groß seitlich im
+    Hintergrund, immer sichtbar. Boss: Arena am Vulkan, Kegel groß zentral
+    hinter dem Vulkan-Titan, rötlicher Himmel (e.sky), Boss als Teil des Ortes. */
+ if(e.boss)drawVolcano(0,-56,17,23,true);
+ else drawVolcano(-15.5,-60,12.5,17,false);
+ pyramid(19,0,-72,11,9.5,hex("#5b7a52"));pyramid(-34,0,-80,15,13,hex("#5b7a52"));
+ pyramid(30,0,-66,9,7,hex("#4c6e46"));
  quad([-55,0,14],[55,0,14],[55,0,-95],[-55,0,-95],hex(e.ground));
  /* Natürlicher Steinpfad: versetzte, unterschiedlich breite Steine, Erde und Grasbüschel.
     Bewegung entsteht durch Parallaxe der Umgebung, nicht durch ein gleichmäßiges Band. */
@@ -684,9 +886,21 @@ function drawWorld(){
   if(i%2===0)box(x+(rnd(5)-.5)*2.4,.11,z+(rnd(6)-.5)*.7,.55,.05,.1,C.rock,(rnd(7)-.5)*1.2);
   for(const sd of[-1,1])if(rnd(sd+8)>.35){const gx=sd*(PATH_HALF+.45+rnd(sd+9)*.8);
    pyramid(gx,.02,z+(rnd(sd+10)-.5),.34,.75+rnd(sd+11)*.55,i%2?C.leaf:C.leaf2,(rnd(sd+12)-.5)*.5);}}
- cyl(0,.02,ez,4.8,.22,C.stone2,20);
- pyramid(0,0,ez-8,9.5,9.5,C.rock);pyramid(-7.5,0,ez-7,5,6,C.stone2);pyramid(7.5,0,ez-7,5,6.5,C.stone2);pyramid(-12,0,ez-6,4,4.5,C.rock);pyramid(12,0,ez-6,4,5,C.rock);
- disc(0,2.4,ez-4.6,2.3,C.black,18);
+ cyl(0,.02,ez,4.8,.22,e.boss?C.basalt2:C.stone2,20);
+ if(e.boss){
+  /* Arena am Vulkan: dunkle Felsen, Lava-Risse und Pools seitlich der Spur
+     (nie auf dem Spielfeld, Vorschau bleibt frei lesbar) */
+  pyramid(-8.5,0,ez-7,5,6.5,C.basalt);pyramid(8.5,0,ez-7,5,7,C.basalt);
+  pyramid(-13,0,ez-6,4,4.5,C.basalt2);pyramid(13,0,ez-6,4,5,C.basalt2);
+  for(let i=0;i<7;i++){const sd=i%2?1:-1,x=sd*(4.1+(i%3)*1.1),z=ez+3.5-i*1.9;
+   box(x,.06,z,1.7,.07,.3,C.crater,sd*(.4+(i%3)*.35));
+   box(x,.09,z,1.35,.06,.15,C.lava,sd*(.4+(i%3)*.35));}
+  for(const sd of[-1,1]){flatDisc(sd*5.6,.05,ez+1.5,1.25,C.lava,14);
+   flatDisc(sd*5.6,.08,ez+1.5,.72,hex("#ffb03a"),12);
+   flatDisc(sd*6.4,.05,ez-4.5,.95,C.lava,14);}
+ }else{
+  pyramid(0,0,ez-8,9.5,9.5,C.rock);pyramid(-7.5,0,ez-7,5,6,C.stone2);pyramid(7.5,0,ez-7,5,6.5,C.stone2);pyramid(-12,0,ez-6,4,4.5,C.rock);pyramid(12,0,ez-6,4,5,C.rock);
+  disc(0,2.4,ez-4.6,2.3,C.black,18);}
  for(let i=0;i<20;i++){const seed=i*37.7;
   let z=8-((i*7.3+G.dist*.42)%105);if(z<ez-4)z=ez-4-((i*13)%20);
   for(const sd of[-1,1]){const x=sd*(6.3+((seed*sd)%3+3)%3*1.5);
@@ -699,17 +913,18 @@ function drawWorld(){
   flatDisc((i%2?1:-1)*4.9,.04,z,1.15,C.lava,14);flatDisc((i%2?1:-1)*4.9,.06,z,.65,hex("#ffb03a"),12);}
  const fall=G.state==="takedown"?Math.min(1,G.takedownT*1.6):0;
  const atkPose=G.attack&&(G.attack.phase==="warn"||(G.attack.phase==="slash"&&G.attack.t<.22))?(G.attack.lines[0][1]>=0?1:-1):0;
- drawEnemy(ez,fall,atkPose,G.attack&&G.attack.phase==="slash"?Math.min(1,G.attack.t/.22):0);
+ drawEnemy(ez,fall,menu?1:atkPose,G.attack&&G.attack.phase==="slash"?Math.min(1,G.attack.t/.22):0,menu?ENEMIES[0]:null);
  drawAttack();
  for(const pt of particles)box(pt.x,pt.y,pt.z,pt.size,pt.size,pt.size,pt.col,pt.life*5);
- drawMallow();
+ if(menu){const keepPx=G.px;G.px=-.95;drawMallow();G.px=keepPx;}else drawMallow();
  const asp=canvas.width/canvas.height;
  const shakeX=G.shake>0?(Math.random()-.5)*G.shake*.5:0,shakeY=G.shake>0?(Math.random()-.5)*G.shake*.4:0;
- const camZ=G.state==="takedown"?CAM.tdZ:CAM.z,camY=G.state==="takedown"?CAM.tdY:CAM.y;
+ const camZ=menu?8.4:G.state==="takedown"?CAM.tdZ:CAM.z,
+  camY=menu?3.1:G.state==="takedown"?CAM.tdY:CAM.y;
  /* Leicht seitliche Kamera: zeigt Mallows Tiefe, Schnittfläche und Wegkanten in 3D. */
- const camX=1.5+G.px*.2+Math.sin(G.time*.55)*.12;
+ const camX=(menu?2.1:1.5+G.px*.2)+Math.sin(G.time*.55)*.12;
  const m=matMul(matPersp(CAM.fov,asp,.1,160),
-   matLook([camX+shakeX,camY+shakeY,camZ],[G.px*.28-.1,1.35,-11],[0,1,0]));
+   matLook([camX+shakeX,camY+shakeY,camZ],menu?[-.35,.85,-11]:[G.px*.28-.1,1.15,-11],[0,1,0]));
  gl.viewport(0,0,canvas.width,canvas.height);
  const sky=hex(e.sky);gl.clearColor(sky[0],sky[1],sky[2],1);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -723,12 +938,30 @@ function drawWorld(){
  gl.drawArrays(gl.TRIANGLES,0,verts.length/6);}
 
 /* ---------- Ablauf ---------- */
-function startAttack(){const list=attackList(),[gi,type,name,chain]=list[G.attackIdx%list.length];G.attackIdx++;
- const g=GEO[gi],multi=g.lines!==undefined||g.double!==undefined,f=attackFactor(multi);
- const lines=g.lines?g.lines.map(([ang,off])=>[ang,off*f])
-  :[[g.ang,g.off*f],...(g.double!==undefined?[[g.ang,g.double*f]]:[])];
- G.attack={lines,type,name,chain,phase:"warn",t:0,z:enemyZ()};
- $("warn").textContent="⚠ "+name;$("warn").style.opacity=1;sWarn();
+function startAttack(){const list=attackList();
+ /* Keine fixen Reihen: Angriffsart und Muster wechseln fast immer
+    (nie dieselbe Art zweimal hintereinander, wenn es Alternativen gibt) */
+ let entry;
+ if(G.finaleQueue.length){entry=G.finaleQueue.shift();G.finale=G.finaleQueue.length;
+  if(G.finale===0)G.finaleDone=true;}
+ else{let pick=G.attackIdx%list.length;
+  if(G.attackIdx>0){for(let t=0;t<12;t++){const c=Math.floor(gameRng()*list.length);
+    if(list[c][1]!==G.lastType&&list[c][0]!==G.lastGi){pick=c;break;}
+    if(list[c][1]!==G.lastType)pick=c;}}
+  entry=list[pick];}
+ const[gi,type,name,chain]=entry;G.attackIdx++;G.lastType=type;G.lastGi=gi;
+ /* Position, Winkel und Abstände jedes Mal neu würfeln (keine fixen Reihen).
+    Warnzeit variiert leicht mit; die Fairness-Rechnung nutzt genau die
+    verfügbare Zeit (Warnung + Flug) und Mallows aktuelle Position. */
+ const warn=Math.max(.6,warnTime()*(G.finale>0||G.finaleDone&&G.dist/G.total>.9?.9:1)+(gameRng()*.1-.04));
+ const diff=G.enemyIdx+(enemy().boss?G.phase:0);
+ const gen=genAttackLines(gi,G.px,warn+FLIGHT_TIME,gameRng,G.lastLines,diff);
+ G.lastLines=gen.lines;
+ /* Warntext an die echte Lage anpassen: Wo ist die sichere Spur? */
+ const base=name.split("—")[0].replace(/\s+(links|rechts|in der Mitte)!?$/,"").replace(/!$/,"").trim();
+ const spur=gen.safeCx<-0.65?"Spur links!":gen.safeCx>0.65?"Spur rechts!":"Spur in der Mitte!";
+ G.attack={lines:gen.lines,type,name:base+" — "+spur,chain,phase:"warn",t:0,z:enemyZ(),warn,safeCx:gen.safeCx};
+ $("warn").textContent="⚠ "+G.attack.name;$("warn").style.opacity=1;sWarn();
  if(type==="roar"||type==="lava")sRoar();}
 /* Abwurf: Herkunft (Gegner-Körperteil) und Ziel (Schnittlinie) je Linie festhalten.
    Alle Linien starten synchron am Gegner und fächern zu ihren Schnittlinien auf. */
@@ -800,7 +1033,17 @@ function step(dt){G.time+=dt;
  pieces=pieces.filter(pc=>pc.z<9);
  if(G.state==="play"){
   G.px+=(G.tx-G.px)*Math.min(1,dt*18);
-  const surge=1+Math.min(.35,G.dist/G.total*.35);G.dist+=dt*(G.total/enemy().dur)*surge;
+  /* Finale-Kombo am Gegner-Ende: schnelle wechselnde Angriffe als Finale
+     vor dem Takedown (Boss länger/härter), jede mit sicherer Spur.
+     Während der Kombo läuft die Strecke langsamer, damit sie sicher
+     vor dem Takedown zu Ende geht. */
+  const progF=G.dist/G.total;
+  if(!G.finaleDone&&G.finale===0&&!G.attack&&progF>=(enemy().boss?.8:.78)){
+   G.finaleQueue=FINALE[G.enemyIdx].slice();G.finale=G.finaleQueue.length;
+   G.nextAttack=Math.min(G.nextAttack,.15);
+   popup(enemy().boss?"BOSS-FINALE!":"FINALE-KOMBO!","#ff8a5c");sRoar();diag("Finale-Kombo Gegner "+(G.enemyIdx+1));}
+  const surge=(1+Math.min(.35,G.dist/G.total*.35))*((G.finale>0||G.finaleQueue.length)?.45:1);
+  G.dist+=dt*(G.total/enemy().dur)*surge;
   if(G.dist>=G.total){G.state="takedown";G.takedownT=0;G.attack=null;$("warn").style.opacity=0;
    popup("TAKEDOWN!");sSlash();}
   else{
@@ -810,7 +1053,7 @@ function step(dt){G.time+=dt;
      diag("Boss-Phase "+ph);}}
    if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
    else{const a=G.attack;a.t+=dt;
-    if(a.phase==="warn"&&a.t>=warnTime())launchAttack();
+    if(a.phase==="warn"&&a.t>=(a.warn||warnTime()))launchAttack();
     else if(a.phase==="slash"){const ft=a.t/FLIGHT_TIME;
      if(a.from)a.z=flightPoint(a.from[0],a.to[0],ft)[2];
      if(Math.random()<.55)spawnDust(a,Math.min(1,ft)); /* Staubspur unterwegs */
@@ -859,6 +1102,12 @@ function support(){let log="";try{log=JSON.parse(localStorage.getItem("dgs-diag"
   "\nDiagnose (nur lokal gespeichert):\n"+log.slice(-1200));
  location.href="mailto:appforge.studio.eu@gmail.com?subject="+encodeURIComponent("Fehlerbericht Don't Get Sliced!")+"&body="+body;}
 $("supportBtn").onclick=support;$("pauseSupportBtn").onclick=support;
+/* Welt- und Feature-Karten im Menü: ehrlich „bald“, kein toter Button */
+document.querySelectorAll(".worldCard.locked").forEach(b=>b.onclick=()=>{
+ $("selectHint").textContent="🔒 "+b.dataset.world+" kommt bald — erst die Urzeit schaffen!";beep(200,.15,"square",.06);});
+$("worldUrzeit").onclick=()=>{$("selectHint").textContent="🌋 Welt 1 Urzeit ist aktiv.";beep(660,.08,"triangle",.08);};
+document.querySelectorAll(".featureCard").forEach(b=>b.onclick=()=>{
+ $("selectHint").textContent=b.dataset.feature+" kommen bald — erst spielen, dann sammeln!";beep(520,.1,"triangle",.07);});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.state==="play"){
  G.state="pause";$("pauseCard").hidden=false;diag("Pause durch App-Wechsel");}});
 /* Start: nächster unbesiegter Gegner ist vorausgewählt */
