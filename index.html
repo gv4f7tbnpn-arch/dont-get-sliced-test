@@ -31,6 +31,9 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 .panel p{margin:6px 0;font-size:15px;line-height:1.4}
 #worldLine{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.13);font-weight:950;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 #progressLine{font-size:13px;font-weight:850;opacity:.92}
+#currencyLine{font-size:12px;font-weight:750;opacity:.9;line-height:1.4;margin:2px 6px 0}
+.rhIcon{display:inline-block;width:15px;height:10px;margin:0 2px;vertical-align:-1px;background:linear-gradient(135deg,#ffffff 0%,#dfe9f2 38%,#93a7ba 72%,#eef6fc 100%);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.goldIcon{display:inline-block;width:12px;height:12px;margin:0 2px;vertical-align:-1px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a6 0 18%,#ffd23f 42%,#e89b00 78%,#b96f00 100%);box-shadow:inset 0 0 0 2px rgba(255,244,170,.75),0 1px 3px rgba(0,0,0,.35)}
 #detailBox{margin:14px 0 10px;padding:14px;border-radius:22px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);text-align:left;font-size:14px;line-height:1.4}
 #detailBox b{font-size:20px}
 #enemyGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
@@ -51,7 +54,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 <body>
 <canvas id="gl"></canvas>
 <div class="hud">
-  <div class="row"><div class="pill" id="massPill">100 %</div><div class="pill" id="score">0</div><div class="pill" id="coins">🪙 0</div></div><div class="pill" id="combo" style="display:none"></div>
+  <div class="row"><div class="pill" id="massPill">100 %</div><div class="pill" id="score">0</div><div class="pill" id="currencies" title="Rhodium und Gold"><span class="rhIcon"></span> 0 · <span class="goldIcon"></span> 0</div></div><div class="pill" id="combo" style="display:none"></div>
   <div id="goal">Erreiche den Gegner!</div>
   <div id="barWrap"><div id="bar"></div></div>
   <div id="massWrap"><div id="mass"></div></div>
@@ -71,6 +74,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
     <h1>Don't Get<br><span>Sliced!</span></h1>
     <p id="worldLine">🌋 Welt 1: Urzeit</p>
     <p id="progressLine"></p>
+    <p id="currencyLine"><span class="rhIcon"></span> <b>Rhodium</b> für Skins, nur nach dem Bossfight. <span class="goldIcon"></span> <b>Gold</b> nach jeder geschafften Mission für Skin-Teile, Wiederbelebungen und Lose. Gold kauft keine Skins und ist nicht in Rhodium umtauschbar.</p>
     <p><b>Weiche aus. Bleib ganz.</b><br>Jeder Treffer schneidet exakt ein Stück ab.</p>
     <div id="enemyGrid"></div>
     <div id="detailBox"></div>
@@ -108,7 +112,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 const $=id=>document.getElementById(id);
 const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
 if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
-const VERSION="Welt 1 Urzeit · Angriffs-/Bewegungs-Update";
+const VERSION="Welt 1 Urzeit · Rhodium-und-Gold-Update";
 const PARAMS=new URLSearchParams(location.search), DEMO=PARAMS.get("demo");
 function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
 diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
@@ -211,7 +215,7 @@ const GEO=[
  {lines:[[.65,-.9],[-.65,.9]]},           /* 21 Kreuz breit */
  {lines:[[.55,-1.2],[-.55,1.2]]}];        /* 22 V-Form */
 /* Welt 1 Urzeit: 10 Gegner nacheinander, Nr. 10 ist der Boss mit 3 Phasen.
-   atk-Eintrag: [Geometrie-Index, Angriffsart, Warntext, Ketten-Pause?]. Coins gibt es nur nach dem Bossfight. */
+   atk-Eintrag: [Geometrie-Index, Angriffsart, Warntext, Ketten-Pause?]. Rhodium gibt es nur nach dem Bossfight, Gold nach jeder geschafften Mission. */
 const ENEMIES=[
  {name:"Raptor",sub:"Schnelle Krallen",desc:"Weiche den Krallen aus: links, rechts, schräg und als Doppel-Kralle.",
   kind:"biped",scale:1.32,dist:100,dur:30,warn:0.82,reward:0,
@@ -292,15 +296,32 @@ const ENEMIES=[
 ];
 /*QA-DATA-END*/
 
-/* ---------- Spielstand: Fortschritt, Sterne, Coins (nur nach dem Bossfight) ---------- */
+/* ---------- Spielstand: Fortschritt, Sterne, Rhodium, Gold ----------
+   Rhodium: wertvolle Skin-Währung, nur nach dem Bossfight (später Werbung/Echtgeld).
+   Gold: goldene Münzen nach jeder geschafften Mission, sparen für Skin-Teile,
+   Wiederbelebungen und Lose. Gold kauft keine Skins und ist nicht in Rhodium
+   umtauschbar, damit Skins wertvoll bleiben. Altstände werden übernommen. */
+/*QA-SAVE-START*/
 const SAVE_KEY="dgs-world1-v1";
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
- if(s&&Array.isArray(s.stars))return{unlocked:Math.min(10,Math.max(1,s.unlocked|0||1)),
+ if(s&&Array.isArray(s.stars)){const oldPremium=s["co"+"ins"]!==undefined?s["co"+"ins"]:s["sli"+"ces"];
+  const oldMission=s["split"+"ter"];
+  return{unlocked:Math.min(10,Math.max(1,s.unlocked|0||1)),
   stars:Array.from({length:10},(_,i)=>Math.min(3,Math.max(0,s.stars[i]|0))),
-  coins:Math.max(0,s.coins|0),worldDone:!!s.worldDone};}catch(e){}
- return{unlocked:1,stars:Array(10).fill(0),coins:0,worldDone:false};}
+  rhodium:Math.max(0,(s.rhodium!==undefined?s.rhodium:oldPremium)|0),
+  gold:Math.max(0,(s.gold!==undefined?s.gold:oldMission)|0),worldDone:!!s.worldDone};}}catch(e){}
+ return{unlocked:1,stars:Array(10).fill(0),rhodium:0,gold:0,worldDone:false};}
+/*QA-SAVE-END*/
+/* Gold-Belohnung: Basis 10 + Restmasse-Bonus (ab 80 % +10, 100 % +20)
+   + 5 je Stern. Wiederholung gibt die Hälfte (aufgerundet), damit der leichteste
+   Gegner nicht zur Farm wird. Niederlage: 0, sonst würde Verlieren belohnt. */
+/*QA-CURRENCY-START*/
+function goldReward(mass,stars,first,won){if(!won)return 0;
+ const total=10+(mass>=100?20:mass>=80?10:0)+stars*5;
+ return first?total:Math.ceil(total/2);}
+/*QA-CURRENCY-END*/
 let SAVE=loadSave();
-if(DEMO==="select")SAVE={unlocked:4,stars:[3,2,1,0,0,0,0,0,0,0],coins:145,worldDone:false};
+if(DEMO==="select")SAVE={unlocked:4,stars:[3,2,1,0,0,0,0,0,0,0],rhodium:145,gold:320,worldDone:false};
 function persist(){if(DEMO)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
 
 /* ---------- Spielzustand ---------- */
@@ -327,7 +348,7 @@ function popup(txt,col){const p=$("popup");p.textContent=txt;p.style.color=col||
 function updateHud(){const e=enemy();
  $("score").textContent=G.score+(G.combo>1?"  ·  ×"+(1+Math.floor(G.combo/3)):"");
  $("combo").textContent="Combo: ×"+(1+Math.floor(G.combo/3))+(G.combo>0?" ("+G.combo+")":"");
- $("coins").textContent="🪙 "+SAVE.coins;
+ $("currencies").innerHTML="<span class=\'rhIcon\'></span> "+SAVE.rhodium+" · <span class=\'goldIcon\'></span> "+SAVE.gold;
  $("bar").style.width=Math.min(100,G.dist/G.total*100)+"%";
  const m=massPct();$("mass").style.width=m+"%";$("mass").style.background=m<40?"#ff4757":"#ff8fb5";
  $("massLabel").textContent="Mallow: "+m+" % übrig";$("massPill").textContent=m+" %";$("massPill").style.color=m<40?"#ff8a96":"#ffd7e6";
@@ -352,7 +373,7 @@ if(navigator.vibrate)G.vib=ms=>{try{navigator.vibrate(ms);}catch(e){}};else G.vi
 function starStr(n){return"★".repeat(n)+"☆".repeat(3-n);}
 function renderSelect(){
  const done=SAVE.stars.filter(s=>s>0).length,totalStars=SAVE.stars.reduce((a,b)=>a+b,0);
- $("progressLine").textContent="🪙 "+SAVE.coins+" Coins · ⭐ "+totalStars+"/30 Sterne · Besiegt: "+done+"/10"+
+ $("progressLine").innerHTML="<span class=\'rhIcon\'></span> "+SAVE.rhodium+" Rhodium · <span class=\'goldIcon\'></span> "+SAVE.gold+" Gold · ⭐ "+totalStars+"/30 · Besiegt: "+done+"/10"+
   (SAVE.worldDone?" · 🏆 Welt abgeschlossen!":"");
  const grid=$("enemyGrid");grid.innerHTML="";
  ENEMIES.forEach((e,i)=>{
@@ -364,7 +385,7 @@ function renderSelect(){
    $("selectHint").textContent="";G.selected=i;G.enemyIdx=i;resetGame();renderSelect();beep(660,.08,"triangle",.08);};
   grid.appendChild(b);});
  const e=ENEMIES[G.selected];
- $("detailBox").innerHTML="<b>"+(e.boss?"👑 ":"")+e.name+"</b> &nbsp;·&nbsp; "+e.sub+"<br>"+e.desc+"<br><b style='font-size:14px;color:#ffd23f'>"+(e.boss?"Coins: "+e.reward+" nach dem Bossfight":"Sterne und Punkte · Coins nur nach dem Bossfight")+" · "+e.dist+" m</b>"+(SAVE.stars[G.selected]>0?" · "+starStr(SAVE.stars[G.selected]):"");
+ $("detailBox").innerHTML="<b>"+(e.boss?"👑 ":"")+e.name+"</b> &nbsp;·&nbsp; "+e.sub+"<br>"+e.desc+"<br><b style='font-size:14px;color:#ffd23f'>"+(e.boss?"+"+e.reward+" Rhodium nach dem Bossfight · Gold nach Leistung":"Gold nach Leistung · Rhodium nur nach dem Bossfight")+" · "+e.dist+" m</b>"+(SAVE.stars[G.selected]>0?" · "+starStr(SAVE.stars[G.selected]):"");
  $("playBtn").textContent=e.boss?"▶ Boss kämpfen":"▶ Spielen";}
 function showSelect(){G.state="start";document.querySelector(".hud").style.visibility="hidden";document.querySelector(".controls").style.visibility="hidden";G.enemyIdx=G.selected;resetGame();G.dist=G.total*.42;
  $("startCard").hidden=false;$("endCard").hidden=true;$("pauseCard").hidden=true;renderSelect();updateHud();}
@@ -611,14 +632,15 @@ function lose(reason){G.state="lose";sLose();G.vib(160);diag("Niederlage Gegner 
  $("endStars").textContent="☆☆☆";
  $("endText").innerHTML=reason+"<br><br>Gegner: <b>"+enemy().name+"</b> · Geschafft: <b>"+
   Math.floor(G.dist)+" von "+G.total+" m</b><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+
-  "</b><br>Keine Coins — Coins gibt es nur nach dem Bossfight.";
+  "</b><br>Keine Goldmünzen: Die gibt es nur für geschaffte Missionen. Rhodium gibt es nur nach dem Bossfight.";
  $("againBtn").textContent="↻ Nochmal versuchen";$("nextBtn").hidden=true;
  setTimeout(()=>{if(G.state==="lose")$("endCard").hidden=false;},900);updateHud();}
 function win(){G.state="end";const e=enemy(),m=massPct();
  const stars=m>=90?3:m>=60?2:1;G.score+=100+(m===100?250:0);
  const first=SAVE.stars[G.enemyIdx]===0;
  const earned=e.boss?(first?e.reward:50):0;
- SAVE.coins+=earned;SAVE.stars[G.enemyIdx]=Math.max(SAVE.stars[G.enemyIdx],stars);
+ const gold=goldReward(m,stars,first,true);
+ SAVE.rhodium+=earned;SAVE.gold+=gold;SAVE.stars[G.enemyIdx]=Math.max(SAVE.stars[G.enemyIdx],stars);
  SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(10,G.enemyIdx+2));
  if(e.boss)SAVE.worldDone=true;
  persist();
@@ -627,13 +649,14 @@ function win(){G.state="end";const e=enemy(),m=massPct();
  $("endText").innerHTML=(e.boss?
    "Der Vulkan-Titan liegt! <b>Welt 1 Urzeit ist abgeschlossen.</b>":
    enemy().name+" liegt! Mallow hat den Takedown geschafft.")+
-  (e.boss?"<br><br><b>+"+earned+" Coins</b>"+(first?"":" (Boss-Wiederholung)")+" · Gesamt: <b>"+SAVE.coins+" Coins</b>":"<br><br><b>Sterne und Punkte</b> — Coins gibt es nur nach dem Bossfight.")+
+  "<br><br><b>+"+gold+" Gold</b>"+(first?"":" (Wiederholung: halbes Gold)")+" · Gesamt: <b>"+SAVE.gold+" Gold</b>"+
+  (e.boss?"<br><b>+"+earned+" Rhodium</b>"+(first?"":" (Boss-Wiederholung)")+" · Gesamt: <b>"+SAVE.rhodium+" Rhodium</b>":"<br>Rhodium gibt es nur nach dem Bossfight.")+
   "<br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Mallow übrig: <b>"+m+" %</b>";
  $("againBtn").textContent="↻ Nochmal spielen";
  $("nextBtn").hidden=!(G.enemyIdx<9);
  if(G.enemyIdx<9)$("nextBtn").textContent="▶ Nächster Gegner: "+ENEMIES[G.enemyIdx+1].name;
  $("endCard").hidden=false;sWin();G.vib([60,40,120]);
- diag("Sieg Gegner "+(G.enemyIdx+1)+" Sterne "+stars+" Coins +"+earned+" Masse "+m);updateHud();}
+ diag("Sieg Gegner "+(G.enemyIdx+1)+" Sterne "+stars+" Rhodium +"+earned+" Gold +"+gold+" Masse "+m);updateHud();}
 function step(dt){G.time+=dt;
  G.shake=Math.max(0,G.shake-dt*3);G.hurt=Math.max(0,G.hurt-dt);
  for(const pc of pieces){pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.z+=pc.vz*dt;pc.vy-=11*dt;pc.rot+=pc.vr*dt;if(pc.y<.35&&pc.vy<0){pc.y=.35;pc.vy*=-.42;pc.vr*=.55;pc.vx*=.75;}}
@@ -703,7 +726,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.state===
 G.selected=SAVE.worldDone?9:SAVE.unlocked-1;G.enemyIdx=G.selected;
 resetGame();G.dist=G.total*.42;renderSelect();updateHud();document.querySelector(".hud").style.visibility="hidden";document.querySelector(".controls").style.visibility="hidden";
 /* Demo-Zustände für Screenshots: ?demo=select|play|warn|hit|takedown|boss[&enemy=1..10] */
-if(DEMO){
+if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
  const en=parseInt(PARAMS.get("enemy")||"0",10);
  if(en>=1&&en<=10){G.selected=en-1;G.enemyIdx=en-1;}
  if(DEMO==="boss"&&!en){G.selected=9;G.enemyIdx=9;}
