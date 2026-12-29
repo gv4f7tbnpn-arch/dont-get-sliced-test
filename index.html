@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b8dc;font-family:In
 #bar{height:100%;width:0%;background:linear-gradient(90deg,#ffe45c,#ff7b39);border-radius:999px;transition:width .12s linear}
 #massWrap,#massLabel{display:none}
 #popup{position:fixed;left:0;right:0;top:31%;text-align:center;font-size:clamp(28px,9vw,42px);padding:0 16px;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
-#warn{position:fixed;left:50%;transform:translateX(-50%);top:19%;text-align:center;font-size:15px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(220,30,50,.88);border-radius:999px;padding:8px 14px;box-shadow:0 10px 28px rgba(180,0,30,.35);opacity:0;pointer-events:none;z-index:6;white-space:nowrap}
+#warn{position:fixed;left:44%;transform:translateX(-50%);top:19%;max-width:74vw;text-align:center;font-size:13px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(220,30,50,.88);border-radius:999px;padding:8px 14px;box-shadow:0 10px 28px rgba(180,0,30,.35);opacity:0;pointer-events:none;z-index:6;white-space:nowrap}
 .controls{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;flex-direction:column;gap:8px;z-index:7}
 button{font:inherit;font-weight:950;border:0;border-radius:999px;padding:15px 24px;font-size:18px;background:linear-gradient(180deg,#ffe45c,#ffb52e);color:#382300;box-shadow:0 6px 0 #c47b00,0 16px 34px rgba(0,0,0,.28);cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #c47b00}
@@ -108,7 +108,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 const $=id=>document.getElementById(id);
 const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
 if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
-const VERSION="Welt 1 Urzeit · Kamera/UX-Update";
+const VERSION="Welt 1 Urzeit · Angriffs-/Bewegungs-Update";
 const PARAMS=new URLSearchParams(location.search), DEMO=PARAMS.get("demo");
 function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
 diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
@@ -202,75 +202,82 @@ const GEO=[
  {ang:0,off:-1.25},{ang:0,off:1.25},{ang:.6,off:-.9},{ang:-.6,off:.9},
  {ang:0,off:0},{ang:.9,off:-1.05},{ang:-.9,off:1.05},{ang:0,off:-1.5,double:1.5},
  {ang:.5,off:0},{ang:0,off:-.85,double:.95},{ang:-.7,off:-.35},{ang:.7,off:.35},
- {ang:0,off:1.05},{ang:0,off:-1.05},{ang:.8,off:.15},{ang:-.8,off:-.15}];
+ {ang:0,off:1.05},{ang:0,off:-1.05},{ang:.8,off:.15},{ang:-.8,off:-.15},
+ {lines:[[.7,-.4],[-.7,-.4]]},            /* 16 Kreuz (X), sichere Spur rechts */
+ {lines:[[0,-1.55],[0,0],[0,1.55]]},      /* 17 Gitter/Fächer: drei Linien, Spur dazwischen */
+ {lines:[[.6,-1.15],[.6,1.15]]},          /* 18 versetztes Diagonal-Doppel */
+ {lines:[[-.6,-1.15],[-.6,1.15]]},        /* 19 versetztes Diagonal-Doppel, andere Richtung */
+ {lines:[[.95,-1.3],[.95,1.3]]},          /* 20 steiles Doppel */
+ {lines:[[.65,-.9],[-.65,.9]]},           /* 21 Kreuz breit */
+ {lines:[[.55,-1.2],[-.55,1.2]]}];        /* 22 V-Form */
 /* Welt 1 Urzeit: 10 Gegner nacheinander, Nr. 10 ist der Boss mit 3 Phasen.
-   atk-Eintrag: [Geometrie-Index, Angriffsart, Warntext]. Coins nur als Sieg-Belohnung. */
+   atk-Eintrag: [Geometrie-Index, Angriffsart, Warntext, Ketten-Pause?]. Coins gibt es nur nach dem Bossfight. */
 const ENEMIES=[
  {name:"Raptor",sub:"Schnelle Krallen",desc:"Weiche den Krallen aus: links, rechts, schräg und als Doppel-Kralle.",
-  kind:"biped",scale:1.32,dist:100,dur:30,warn:.95,reward:30,
+  kind:"biped",scale:1.32,dist:100,dur:30,warn:0.82,reward:0,
   body:"#5d8a4a",body2:"#4a7038",belly:"#d9e6b8",accent:"#f5f0dc",sky:"#87c5e8",ground:"#3e7d3a",feat:["spikes","claws"],
-  atk:[[0,"claw","Kralle links!"],[1,"claw","Kralle rechts!"],[2,"claw","Schräge Kralle!"],[3,"claw","Schräge Kralle!"],
+  atk:[[17,"claw","Gitter — Spur dazwischen!"],[16,"claw","Kreuz! Weiche aus!"],[18,"claw","Doppel-Diagonale!",.14],[21,"claw","Breites Kreuz!"],[19,"claw","Doppel-Diagonale!",.14],[22,"claw","V-Form — Mitte frei!"],[0,"claw","Kralle links!"],[1,"claw","Kralle rechts!"],[2,"claw","Schräge Kralle!"],[3,"claw","Schräge Kralle!"],
        [4,"claw","Kralle in der Mitte!"],[5,"claw","Steile Kralle!"],[6,"claw","Steile Kralle!"],
        [7,"claw","Doppel-Kralle — Mitte frei!"],[8,"claw","Diagonale durch die Mitte!"],[9,"claw","Krallen-Engpass!"],
        [10,"claw","Kreuz-Kralle!"],[11,"claw","Kreuz-Kralle!"],[13,"claw","Kralle links!"],[14,"claw","Letzte Kralle!"]]},
  {name:"Triceratops",sub:"Horn und Kopfschild",desc:"Drei Hörner und ein breiter Kopfschild: Hornstöße und Schild-Rammen.",
-  kind:"quad",scale:1.38,dist:105,dur:32,warn:.93,reward:40,
+  kind:"quad",scale:1.38,dist:105,dur:32,warn:0.81,reward:0,
   body:"#7d8aa0",body2:"#5f6d84",belly:"#cfd8e4",accent:"#e8873a",sky:"#8fc7e8",ground:"#407a3c",feat:["frill","horns"],
-  atk:[[0,"horn","Hornstoß links!"],[1,"horn","Hornstoß rechts!"],[4,"horn","Horn in der Mitte!"],
+  atk:[[17,"horn","Gitter — Spur dazwischen!"],[16,"horn","Kreuz! Weiche aus!"],[18,"horn","Doppel-Diagonale!",.14],[21,"horn","Breites Kreuz!"],[19,"horn","Doppel-Diagonale!",.14],[22,"horn","V-Form — Mitte frei!"],[0,"horn","Hornstoß links!"],[1,"horn","Hornstoß rechts!"],[4,"horn","Horn in der Mitte!"],
        [2,"ram","Kopfschild-Ramme!"],[3,"ram","Kopfschild-Ramme!"],[7,"horn","Doppel-Horn — Mitte frei!"],
        [12,"horn","Hornstoß rechts!"],[13,"horn","Hornstoß links!"],[8,"horn","Schräges Horn!"],
        [9,"horn","Horn-Engpass!"],[10,"ram","Schild-Kreuz!"],[11,"ram","Schild-Kreuz!"],[15,"horn","Letztes Horn!"]]},
  {name:"Stegosaurus",sub:"Stachelschwanz",desc:"Rückenplatten und ein Schwanz voller Stacheln: Vorsicht bei den Schwanzschlägen.",
-  kind:"quad",scale:1.4,dist:110,dur:34,warn:.91,reward:50,
+  kind:"quad",scale:1.4,dist:110,dur:34,warn:0.8,reward:0,
   body:"#4a8a7d",body2:"#386b60",belly:"#cfe6d4",accent:"#e8873a",sky:"#92c4de",ground:"#3c7a40",feat:["plates","tailspikes"],
-  atk:[[0,"tail","Stachelschwanz links!"],[1,"tail","Stachelschwanz rechts!"],[2,"spike","Rückenstachel!"],
+  atk:[[17,"tail","Gitter — Spur dazwischen!"],[16,"tail","Kreuz! Weiche aus!"],[18,"tail","Doppel-Diagonale!",.14],[21,"tail","Breites Kreuz!"],[19,"tail","Doppel-Diagonale!",.14],[22,"tail","V-Form — Mitte frei!"],[0,"tail","Stachelschwanz links!"],[1,"tail","Stachelschwanz rechts!"],[2,"spike","Rückenstachel!"],
        [3,"spike","Rückenstachel!"],[4,"tail","Schwanz in der Mitte!"],[7,"spike","Doppel-Stachel — Mitte frei!"],
        [5,"spike","Steiler Stachel!"],[6,"spike","Steiler Stachel!"],[9,"tail","Schwanz-Engpass!"],
        [8,"tail","Schräger Schwanzschlag!"],[10,"spike","Stachel-Kreuz!"],[11,"spike","Stachel-Kreuz!"],[14,"tail","Letzter Schwanzschlag!"]]},
  {name:"Pteranodon",sub:"Flügel und Schnabel",desc:"Er kreist über dem Weg: breite Flügelschläge und ein spitzer Schnabel.",
-  kind:"flyer",scale:1.3,dist:110,dur:34,warn:.9,reward:60,
+  kind:"flyer",scale:1.3,dist:110,dur:34,warn:0.79,reward:0,
   body:"#8a6bb5",body2:"#6d5296",belly:"#e4d8f5",accent:"#f0a03c",sky:"#9fd0ee",ground:"#43803f",feat:["wings","beak","crest"],
-  atk:[[0,"wing","Flügelschlag links!"],[1,"wing","Flügelschlag rechts!"],[2,"wing","Schräger Flügel!"],
+  atk:[[17,"wing","Gitter — Spur dazwischen!"],[16,"wing","Kreuz! Weiche aus!"],[18,"wing","Doppel-Diagonale!",.14],[21,"wing","Breites Kreuz!"],[19,"wing","Doppel-Diagonale!",.14],[22,"wing","V-Form — Mitte frei!"],[0,"wing","Flügelschlag links!"],[1,"wing","Flügelschlag rechts!"],[2,"wing","Schräger Flügel!"],
        [3,"wing","Schräger Flügel!"],[4,"beak","Schnabel in der Mitte!"],[7,"wing","Beide Flügel — Mitte frei!"],
        [5,"beak","Steiler Schnabelstoß!"],[6,"beak","Steiler Schnabelstoß!"],[8,"wing","Flügel-Diagonale!"],
        [9,"wing","Flügel-Engpass!"],[10,"beak","Schnabel-Kreuz!"],[11,"beak","Schnabel-Kreuz!"],[15,"wing","Letzter Flügelschlag!"]]},
  {name:"Säbelzahntiger",sub:"Biss und Pranken",desc:"Lange Reißzähne und schwere Pranken: Der Biss kommt als Doppellinie.",
-  kind:"quad",scale:1.34,dist:115,dur:36,warn:.88,reward:70,
+  kind:"quad",scale:1.34,dist:115,dur:36,warn:0.78,reward:0,
   body:"#d98a3c",body2:"#b56f2a",belly:"#f7e3c2",accent:"#ffffff",sky:"#8ec2e2",ground:"#3f7d3a",feat:["saber","stripes","paws"],
-  atk:[[0,"paw","Pranke links!"],[1,"paw","Pranke rechts!"],[4,"bite","Biss in der Mitte!"],
+  atk:[[17,"paw","Gitter — Spur dazwischen!"],[16,"paw","Kreuz! Weiche aus!"],[18,"paw","Doppel-Diagonale!",.14],[21,"paw","Breites Kreuz!"],[19,"paw","Doppel-Diagonale!",.14],[22,"paw","V-Form — Mitte frei!"],[0,"paw","Pranke links!"],[1,"paw","Pranke rechts!"],[4,"bite","Biss in der Mitte!"],
        [2,"bite","Schräger Biss!"],[3,"bite","Schräger Biss!"],[7,"paw","Beide Pranken — Mitte frei!"],
        [12,"paw","Pranke rechts!"],[13,"paw","Pranke links!"],[8,"bite","Biss-Diagonale!"],
        [9,"paw","Pranken-Engpass!"],[10,"bite","Kreuz-Biss!"],[11,"bite","Kreuz-Biss!"],[14,"bite","Letzter Biss!"]]},
  {name:"Ankylosaurus",sub:"Keulenschwanz und Panzer",desc:"Ein Panzer aus Knochenplatten und eine schwere Schwanzkeule.",
-  kind:"quad",scale:1.42,dist:120,dur:38,warn:.86,reward:80,
+  kind:"quad",scale:1.42,dist:120,dur:38,warn:0.77,reward:0,
   body:"#8a7355",body2:"#6e5a40",belly:"#e0d2b2",accent:"#5a4a34",sky:"#8abfdd",ground:"#3d7a3e",feat:["armor","club"],
-  atk:[[0,"club","Keulenschwanz links!"],[1,"club","Keulenschwanz rechts!"],[4,"club","Keule in der Mitte!"],
+  atk:[[17,"club","Gitter — Spur dazwischen!"],[16,"club","Kreuz! Weiche aus!"],[18,"club","Doppel-Diagonale!",.14],[21,"club","Breites Kreuz!"],[19,"club","Doppel-Diagonale!",.14],[22,"club","V-Form — Mitte frei!"],[0,"club","Keulenschwanz links!"],[1,"club","Keulenschwanz rechts!"],[4,"club","Keule in der Mitte!"],
        [2,"ram","Panzer-Ramme!"],[3,"ram","Panzer-Ramme!"],[7,"club","Doppel-Keule — Mitte frei!"],
        [5,"club","Steile Keule!"],[6,"club","Steile Keule!"],[9,"club","Keulen-Engpass!"],
        [8,"tail","Schräger Schwanz!"],[10,"club","Keulen-Kreuz!"],[11,"club","Keulen-Kreuz!"],[15,"club","Letzte Keule!"]]},
  {name:"Mammut",sub:"Stoßzähne und Rüssel",desc:"Gebogene Stoßzähne, ein schwingender Rüssel und schwere Stampfer.",
-  kind:"quad",scale:1.48,dist:120,dur:38,warn:.85,reward:90,
+  kind:"quad",scale:1.48,dist:120,dur:38,warn:0.76,reward:0,
   body:"#7a5c42",body2:"#5f4630",belly:"#c9a87e",accent:"#f5ecd8",sky:"#94c6e4",ground:"#417c3d",feat:["trunk","tusks","ears"],
-  atk:[[0,"tusk","Stoßzahn links!"],[1,"tusk","Stoßzahn rechts!"],[4,"trunk","Rüssel in der Mitte!"],
+  atk:[[17,"tusk","Gitter — Spur dazwischen!"],[16,"tusk","Kreuz! Weiche aus!"],[18,"tusk","Doppel-Diagonale!",.14],[21,"tusk","Breites Kreuz!"],[19,"tusk","Doppel-Diagonale!",.14],[22,"tusk","V-Form — Mitte frei!"],[0,"tusk","Stoßzahn links!"],[1,"tusk","Stoßzahn rechts!"],[4,"trunk","Rüssel in der Mitte!"],
        [2,"trunk","Rüssel-Schlag!"],[3,"trunk","Rüssel-Schlag!"],[7,"tusk","Beide Stoßzähne — Mitte frei!"],
        [12,"stomp","Stampfer rechts!"],[13,"stomp","Stampfer links!"],[8,"trunk","Rüssel-Diagonale!"],
        [9,"stomp","Stampf-Engpass!"],[10,"tusk","Stoßzahn-Kreuz!"],[11,"tusk","Stoßzahn-Kreuz!"],[14,"trunk","Letzter Rüssel-Schlag!"]]},
  {name:"Riesenlibelle",sub:"Flügel und Beine",desc:"Vier durchsichtige Flügel und lange Beine: schnell und unberechenbar.",
-  kind:"insect",scale:1.28,dist:125,dur:40,warn:.83,reward:100,
+  kind:"insect",scale:1.28,dist:125,dur:40,warn:0.75,reward:0,
   body:"#3c9ab5",body2:"#2c7a92",belly:"#c2ecf7",accent:"#bfeef7",sky:"#a5d6f0",ground:"#448242",feat:["insectwings","legs","bigeyes"],
-  atk:[[0,"wing","Flügel links!"],[1,"wing","Flügel rechts!"],[2,"leg","Bein-Schlag!"],
+  atk:[[17,"wing","Gitter — Spur dazwischen!"],[16,"wing","Kreuz! Weiche aus!"],[18,"wing","Doppel-Diagonale!",.14],[21,"wing","Breites Kreuz!"],[19,"wing","Doppel-Diagonale!",.14],[22,"wing","V-Form — Mitte frei!"],[0,"wing","Flügel links!"],[1,"wing","Flügel rechts!"],[2,"leg","Bein-Schlag!"],
        [3,"leg","Bein-Schlag!"],[4,"bite","Biss in der Mitte!"],[7,"wing","Alle Flügel — Mitte frei!"],
        [5,"leg","Steiles Bein!"],[6,"leg","Steiles Bein!"],[8,"wing","Flügel-Diagonale!"],
        [9,"leg","Bein-Engpass!"],[10,"wing","Flügel-Kreuz!"],[11,"wing","Flügel-Kreuz!"],[15,"bite","Letzter Biss!"]]},
  {name:"Tyrannosaurus",sub:"Riesenbiss",desc:"Der König der Urzeit: riesiges Maul, kleine Arme, ein Brüllen wie Donner.",
-  kind:"biped",scale:1.52,dist:130,dur:44,warn:.8,reward:120,
+  kind:"biped",scale:1.52,dist:130,dur:44,warn:0.72,reward:0,
   body:"#5a6e3c",body2:"#46562e",belly:"#d8e0b8",accent:"#f5f0dc",sky:"#86b8d8",ground:"#3a7538",feat:["bighead","tinyarms","spikes"],
-  atk:[[0,"bite","Biss links!"],[1,"bite","Biss rechts!"],[4,"bite","Biss in der Mitte!"],
+  atk:[[17,"bite","Gitter — Spur dazwischen!"],[16,"bite","Kreuz! Weiche aus!"],[18,"bite","Doppel-Diagonale!",.14],[21,"bite","Breites Kreuz!"],[19,"bite","Doppel-Diagonale!",.14],[22,"bite","V-Form — Mitte frei!"],[0,"bite","Biss links!"],[1,"bite","Biss rechts!"],[4,"bite","Biss in der Mitte!"],
        [2,"claw","Krallen-Schlag!"],[3,"claw","Krallen-Schlag!"],[7,"bite","Doppel-Biss — Mitte frei!"],
        [12,"tail","Schwanz rechts!"],[13,"tail","Schwanz links!"],[8,"bite","Biss-Diagonale!"],
        [9,"roar","Brüll-Engpass!"],[10,"bite","Kreuz-Biss!"],[11,"bite","Kreuz-Biss!"],[14,"bite","Letzter Riesenbiss!"]]},
  {name:"Vulkan-Titan",sub:"Lava, Hörner, Flügel",desc:"Der Boss der Urzeit: drei Phasen — erst Krallen und Biss, dann Lava, am Ende alles zugleich.",
-  kind:"boss",scale:1.58,dist:140,dur:50,warn:.82,reward:250,boss:true,
+  kind:"boss",scale:1.58,dist:140,dur:50,warn:0.78,reward:800,boss:true,
   body:"#4a3436",body2:"#352426",belly:"#8a4a3a",accent:"#ff6b35",sky:"#c98a6b",ground:"#4a5c34",feat:["wings","horns","lava","spikes"],
   atkP:[
    [[0,"claw","Titanen-Kralle links!"],[1,"claw","Titanen-Kralle rechts!"],[4,"bite","Titanen-Biss!"],
@@ -278,14 +285,14 @@ const ENEMIES=[
     [8,"bite","Biss-Diagonale!"],[10,"claw","Krallen-Kreuz!"]],
    [[0,"lava","Lava-Strahl links!"],[1,"lava","Lava-Strahl rechts!"],[4,"lava","Lava in der Mitte!"],
     [2,"wing","Feuerflügel!"],[3,"wing","Feuerflügel!"],[7,"lava","Lava links und rechts — Mitte frei!"],
-    [9,"lava","Lava-Engpass!"],[11,"spike","Glut-Stachel!"]],
+    [9,"lava","Lava-Engpass!"],[17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"lava","Lava-Kreuz!"],[11,"spike","Glut-Stachel!"]],
    [[9,"lava","Lava-Engpass!"],[8,"bite","Titanen-Biss-Diagonale!"],[7,"lava","Lava überall — Mitte frei!"],
     [10,"claw","Krallen-Kreuz!"],[11,"lava","Lava-Kreuz!"],[4,"roar","Titanen-Brüllen!"],
-    [14,"lava","Letzter Lava-Strahl!"],[15,"bite","Letzter Titanen-Biss!"]]]}
+    [17,"lava","Lava-Gitter — Spur dazwischen!"],[16,"claw","Titanen-Kreuz!"],[18,"lava","Lava-Doppel-Diagonale!",.12],[14,"lava","Letzter Lava-Strahl!"],[15,"bite","Letzter Titanen-Biss!"]]]}
 ];
 /*QA-DATA-END*/
 
-/* ---------- Spielstand: Fortschritt, Sterne, Coins (nur Sieg-Belohnung) ---------- */
+/* ---------- Spielstand: Fortschritt, Sterne, Coins (nur nach dem Bossfight) ---------- */
 const SAVE_KEY="dgs-world1-v1";
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
  if(s&&Array.isArray(s.stars))return{unlocked:Math.min(10,Math.max(1,s.unlocked|0||1)),
@@ -298,17 +305,22 @@ function persist(){if(DEMO)return;try{localStorage.setItem(SAVE_KEY,JSON.stringi
 
 /* ---------- Spielzustand ---------- */
 const G={state:"start",enemyIdx:0,selected:0,dist:0,total:100,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
- attack:null,nextAttack:1.15,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,freeze:false,
+ attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,freeze:false,
  sound:localStorage.getItem("dgs-sound")!=="0"};
 const enemy=()=>ENEMIES[G.enemyIdx];
 function attackList(){const e=enemy();return e.boss?e.atkP[G.phase-1]:e.atk;}
 /* Spätere Gegner schneiden etwas enger — die sichere Spur bleibt immer bestehen (QA-geprüft). */
-function attackFactor(double){let f=1-G.enemyIdx*0.015;if(enemy().boss&&G.phase===3)f*=0.97;
- return double?Math.max(.9,f):f;}
-function warnTime(){return enemy().warn-(enemy().boss?(G.phase-1)*0.07:0);}
+function attackFactor(multi){let f=1-G.enemyIdx*0.015;if(enemy().boss&&G.phase===3)f*=0.97;
+ return multi?Math.max(.96,f):f;}
+function warnTime(){return enemy().warn-(enemy().boss?(G.phase-1)*0.05:0);}
+/* Pause nach einem Angriff: kurz, wird über Gegner und Levelverlauf kürzer (Eskalation).
+   Ketten-Angriffe (4. Listeneintrag) folgen fast sofort als zweiter Schlag. */
+function attackGap(chain){if(chain!==undefined)return chain;
+ const prog=G.dist/G.total;
+ return Math.max(.26,.78-G.enemyIdx*.04-prog*.34-(enemy().boss?(G.phase-1)*.07:0));}
 function resetGame(){resetPlayer();const e=enemy();
  Object.assign(G,{dist:0,total:e.dist,px:0,tx:0,score:0,combo:0,bestCombo:0,
-  attack:null,nextAttack:1.15,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false});
+  attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false});
  $("endCard").hidden=true;$("pauseCard").hidden=true;$("warn").style.opacity=0;updateHud();}
 function popup(txt,col){const p=$("popup");p.textContent=txt;p.style.color=col||"#ffd23f";
  p.animate([{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"scale(1.12)",offset:.25},{opacity:1,transform:"scale(1)",offset:.6},{opacity:0,transform:"scale(1)"}],{duration:1100,easing:"ease-out"});}
@@ -352,7 +364,7 @@ function renderSelect(){
    $("selectHint").textContent="";G.selected=i;G.enemyIdx=i;resetGame();renderSelect();beep(660,.08,"triangle",.08);};
   grid.appendChild(b);});
  const e=ENEMIES[G.selected];
- $("detailBox").innerHTML="<b>"+(e.boss?"👑 ":"")+e.name+"</b> &nbsp;·&nbsp; "+e.sub+"<br>"+e.desc+"<br><b style='font-size:14px;color:#ffd23f'>🪙 "+e.reward+" Coins · "+e.dist+" m</b>"+(SAVE.stars[G.selected]>0?" · "+starStr(SAVE.stars[G.selected]):"");
+ $("detailBox").innerHTML="<b>"+(e.boss?"👑 ":"")+e.name+"</b> &nbsp;·&nbsp; "+e.sub+"<br>"+e.desc+"<br><b style='font-size:14px;color:#ffd23f'>"+(e.boss?"Coins: "+e.reward+" nach dem Bossfight":"Sterne und Punkte · Coins nur nach dem Bossfight")+" · "+e.dist+" m</b>"+(SAVE.stars[G.selected]>0?" · "+starStr(SAVE.stars[G.selected]):"");
  $("playBtn").textContent=e.boss?"▶ Boss kämpfen":"▶ Spielen";}
 function showSelect(){G.state="start";document.querySelector(".hud").style.visibility="hidden";document.querySelector(".controls").style.visibility="hidden";G.enemyIdx=G.selected;resetGame();G.dist=G.total*.42;
  $("startCard").hidden=false;$("endCard").hidden=true;$("pauseCard").hidden=true;renderSelect();updateHud();}
@@ -364,7 +376,7 @@ const C={stone:hex("#9a958c"),stone2:hex("#857f75"),trunk:hex("#6b4a2b"),leaf:he
  warn:hex("#ff4757"),rock:hex("#7d766b"),volcano:hex("#6e6259"),lava:hex("#ff6b35"),bone:hex("#efe6cf")};
 function insidePoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
  const a=poly[i],b=poly[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins;}return ins;}
-function enemyZ(){return -46+(G.dist/G.total)*40;} /* -46 → -6, Gegner wird sichtbar größer */
+function enemyZ(){const t=G.dist/G.total;return -25+19*Math.pow(t,.82);} /* -25 → -6: Gegner von Anfang an groß, wächst sichtbar */
 function drawPrism(poly,cx,cy,cz,depth,frontCol,sideCol,cutCol,wob=1,rotZ=0){
  const P=poly.map(p=>{const q=rot([p.x*wob,p.y/wob,0],0,0,rotZ);return[cx+q[0],cy+q[1],cz];});
  const F=P.map(p=>[p[0],p[1],cz+depth/2]),B=P.map(p=>[p[0],p[1],cz-depth/2]);
@@ -372,10 +384,16 @@ function drawPrism(poly,cx,cy,cz,depth,frontCol,sideCol,cutCol,wob=1,rotZ=0){
  for(let i=0;i<P.length;i++){const j=(i+1)%P.length;
   quad(B[i],B[j],F[j],F[i],poly[i].cut?cutCol:sideCol);}}
 function drawMallow(){
- const wob=1+Math.sin(G.time*11)*.045*(G.state==="play"?1:.4);
+ const run=G.state==="play"?1:.35;
+ const hop=Math.abs(Math.sin(G.time*9.5))*.15*run;
+ const wob=1+Math.sin(G.time*19)*.05*run;
+ const tilt=Math.max(-.22,Math.min(.22,(G.tx-G.px)*-.35));
  const hurt=G.hurt>0;const mz=G.state==="takedown"?-Math.min(1,G.takedownT*1.6)*3.2:0;
- const my=PLAYER_Y+(G.state==="takedown"?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:0);
- drawPrism(playerPoly,G.px,my,mz,.62,hurt?hex("#fff0f4"):C.mallow,C.mallowSide,C.pink,wob);
+ const my=PLAYER_Y+hop+(G.state==="takedown"?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:0);
+ flatDisc(G.px,.045,mz,.62-hop*.9,hex("#4a3a28"),18);
+ drawPrism(playerPoly,G.px,my,mz,.62,hurt?hex("#fff0f4"):C.mallow,C.mallowSide,C.pink,wob,tilt);
+ const armSwing=Math.sin(G.time*9.5)*.55*run;
+ for(const sd of[-1,1])box(G.px+sd*.62,my+.02,mz+.05,.17,.52,.2,C.mallowSide,sd*.35+(sd>0?armSwing:-armSwing));
  /* Kern: rosa Herz auf der Vorderseite */
  disc(G.px+CORE.x-.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);disc(G.px+CORE.x+.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);
  tri([G.px+CORE.x-.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x+.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x,my+CORE.y-.17,mz+.34],C.pinkDeep);
@@ -385,14 +403,14 @@ function drawMallow(){
  else{for(const s of[-1,1])if(insidePoly(playerPoly,s*ex,ey-PLAYER_Y))disc(G.px+s*ex,ey,mz+.34,.06,C.black,10);}
  box(G.px,my-.38,mz+.34,.2,.045,.05,C.black,hurt?.25:0);
  for(const s of[-1,1])if(insidePoly(playerPoly,s*.42,.08))disc(G.px+s*.42,my+.08,mz+.33,.09,hex("#ffc2d4"),10);
- const step=Math.sin(G.time*11)*.12;
- box(G.px-.28,.07+Math.max(0,step)+(my-PLAYER_Y),mz+.05,.3,.14,.42,C.pinkDeep);
- box(G.px+.28,.07+Math.max(0,-step)+(my-PLAYER_Y),mz+.05,.3,.14,.42,C.pinkDeep);
+ const step=Math.sin(G.time*9.5)*.16*run;
+ box(G.px-.28,.07+Math.max(0,step),mz+.05+step*.55,.3,.14,.46,C.pinkDeep);
+ box(G.px+.28,.07+Math.max(0,-step),mz+.05-step*.55,.3,.14,.46,C.pinkDeep);
  for(const pc of pieces)drawPrism(pc.poly,pc.x,pc.y,pc.z,.6,C.mallow,C.mallowSide,C.pink,1,pc.rot);}
 
 /* Gegner-Modell je Art; pose = Angriffspose während der Warnung */
 function drawEnemy(z,fall,pose){
- const e=enemy(),s=e.scale,B=hex(e.body),B2=hex(e.body2),BEL=hex(e.belly),ACC=hex(e.accent);
+ const e=enemy(),s=e.scale*1.16,B=hex(e.body),B2=hex(e.body2),BEL=hex(e.belly),ACC=hex(e.accent);
  const hover=(e.kind==="flyer"||e.kind==="insect")?1.45+Math.sin(G.time*4)*.14:0;
  const tilt=fall*1.35,lift=fall*.4,bob=Math.sin(G.time*3.2)*.05;
  const R=(x,y,zz)=>{const q=rot([x*s,(y+bob)*s,zz*s],0,0,tilt);return[q[0],hover+lift+q[1],z+q[2]];};
@@ -403,7 +421,7 @@ function drawEnemy(z,fall,pose){
    discR(sd*dx,y+.06,zz+.04,r*.36,hex("#ffffff"));bx(sd*dx,y+.24,zz-.08,.42,.12,.3,B2,sd*-.35);}};
  const teeth=(y,zz,w=.18,n=2,long=.26)=>{for(let i=-n;i<=n;i++){bx(i*w,y,zz,.09,long,.09,C.claw);
    bx(i*w,y-.1,zz,.08,long*.65,.08,C.claw,Math.PI);}};
- const wings=(col,span=2.6,y=2.5)=>{const flap=Math.sin(G.time*7)*.35+(pose?.45:0);
+ const wings=(col,span=2.6,y=2.5)=>{const flap=Math.sin(G.time*7)*.35+(pose?.5:0);
   for(const sd of[-1,1]){triR([sd*.4,y,-.2],[sd*span,y+.75+flap,-.5],[sd*(span-.5),y-.75+flap*.5,-.4],col);
    triR([sd*.4,y-.25,-.2],[sd*(span-.5),y-.75+flap*.5,-.4],[sd*1.1,y-1.05,-.3],col);}};
  if(e.kind==="biped"||e.kind==="boss"){
@@ -412,9 +430,9 @@ function drawEnemy(z,fall,pose){
   bx(0,1.95,-.1,1.7,1.9,1.15,B,.06);bx(0,1.8,.42,1.15,1.5,.35,BEL,.06);
   bx(0,1.55,-1.5,.55,.55,2.2,B2,0,.5);bx(0,1.15,-2.9,.3,.3,1.4,B2,0,.35);
   for(let i=0;i<5;i++)bx(0,3.0-i*.16,.25-i*.42,.16,.55-i*.05,.3,e.boss?ACC:B2,-.3);
-  const raise=pose?-.9:Math.sin(G.time*3.2)*.15,armL=e.feat.includes("tinyarms")?.55:1.15;
-  for(const sd of[-1,1]){bx(sd*1.05,2.15,.35,.34,armL,.34,B,sd*(.5+(sd>0?raise:0)));
-   for(let i=-1;i<=1;i++)bx(sd*1.45+i*.13,2.15-armL/2+(sd>0?-raise*.7:0),.55,.1,.42,.1,C.claw,sd*.3);}
+  const raise=pose?-.95:Math.sin(G.time*3.2)*.15,armL=e.feat.includes("tinyarms")?.55:1.15;
+  for(const sd of[-1,1]){bx(sd*1.05,2.15,.35,.34,armL,.34,B,sd*(.5+(pose&&sd===pose?raise:0)));
+   for(let i=-1;i<=1;i++)bx(sd*1.45+i*.13,2.15-armL/2+(pose&&sd===pose?-raise*.7:0),.55,.1,.42,.1,C.claw,sd*.3);}
   const hs=e.feat.includes("bighead")?1.32:1,hy=3.35+(pose?-.14:0);
   bx(0,hy,.25,1.25*hs,1.0*hs,1.15,B);bx(0,hy-.23,.95,.95*hs,.5,.85,B);
   bx(0,hy-.57,.9,.85*hs,.22,.8,B2,pose?.18:.04);teeth(hy-.43,1.28,.18*hs,2,.3);
@@ -485,14 +503,17 @@ function lineQuad(cx,cy,z,nx,ny,w,L,col){const tx=-ny,ty=nx;
       [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],col);}
 function drawAttack(){
  if(!G.attack)return;const a=G.attack,[colHex,width]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
- const offs=[a.off,...(a.double!==undefined?[a.double]:[])];
- for(const off of offs){
-  const nx=Math.cos(a.ang),ny=Math.sin(a.ang),tx=-ny,ty=nx,cx=nx*off,cy=ny*off;
+ for(const[ang,off]of a.lines){
+  const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx,cx=nx*off,cy=ny*off;
   if(a.phase==="warn"){
-   if(Math.sin(G.time*18)>-0.2){
-    lineQuad(cx,cy,-.62,nx,ny,width*.55,1.95,col);       /* Art-Farbe als Band */
-    lineQuad(cx,cy,-.6,nx,ny,.075,1.95,C.warn);                   /* exakte rote Schnittlinie */
-    box(cx,Math.max(.25,cy),-.6,.24,.24,.1,C.warn,.78);}}
+   const pulse=1+Math.sin(G.time*16)*.18;
+   lineQuad(cx,cy,.48,nx,ny,width*.8,2.6,col);
+   lineQuad(cx,cy,.5,nx,ny,.17*pulse,2.6,C.warn);
+   lineQuad(cx,cy,.52,nx,ny,.055,2.6,hex("#ffffff"));
+   for(const e of[-1,1])tri([cx+tx*2.6*e-nx*.3,cy+ty*2.6*e-ny*.3,.5],
+     [cx+tx*2.6*e+nx*.3,cy+ty*2.6*e+ny*.3,.5],
+     [cx+tx*2.05*e,cy+ty*2.05*e,.5],C.warn);
+   quad([cx-nx*.14,.05,1.6],[cx+nx*.14,.05,1.6],[cx+nx*.14,.05,-3.4],[cx-nx*.14,.05,-3.4],C.warn);}
   else{
    const z=a.z,L=3.4;
    if(a.type==="bite"){for(const d of[-.22,.22])lineQuad(cx+nx*d,cy+ny*d,z,nx,ny,width,L,col);}
@@ -503,8 +524,8 @@ function drawAttack(){
       [cx+tx*t+nx*.16,cy+ty*t+ny*.16,z+.06],[cx+tx*(t+.55),cy+ty*(t+.55),z+.06],col);
    if(a.type==="lava")for(let t=-2.6;t<=2.6;t+=.65)disc(cx+tx*t,cy+ty*t,z+.07,.17,C.lava,10);
    if(a.type==="roar")for(let t=-2.2;t<=2.2;t+=1.1)disc(cx+tx*t,cy+ty*t,z+.07,.3,col,14);
-   if(a.type==="paw"||a.type==="stomp")for(let i=-1;i<=1;i++)
-    disc(cx+tx*i*.42+nx*.3,cy+ty*i*.42+ny*.3,z+.07,.16,col,10);}}}
+   if(a.type==="paw"||a.type==="stomp")for(let i2=-1;i2<=1;i2++)
+    disc(cx+tx*i2*.42+nx*.3,cy+ty*i2*.42+ny*.3,z+.07,.16,col,10);}}}
 function drawWorld(){
  verts=[];const e=enemy(),ez=enemyZ(),prog=G.dist/G.total*100;
  quad([-60,-2,-90],[60,-2,-90],[60,45,-90],[-60,45,-90],hex(e.sky));
@@ -515,7 +536,7 @@ function drawWorld(){
  quad([-40,0,12],[40,0,12],[40,0,-90],[-40,0,-90],hex(e.ground));
  /* Natürlicher Steinpfad: versetzte, unterschiedlich breite Steine, Erde und Grasbüschel.
     Bewegung entsteht durch Parallaxe der Umgebung, nicht durch ein gleichmäßiges Band. */
- const scroll=prog*.62;
+ const scroll=G.dist*.42;
  quad([-PATH_HALF-.75,.015,10],[PATH_HALF+.75,.015,10],[PATH_HALF+.75,.015,ez-2],[-PATH_HALF-.75,.015,ez-2],hex("#8a6b48"));
  for(let i=0;i<34;i++){const raw=i*1.85-(scroll%1.85),z=7-raw;if(z<ez-1.5)continue;
   const seed=Math.floor(scroll/1.85)+i, rnd=n=>{const x=Math.sin(seed*127.1+n*311.7)*43758.5453;return x-Math.floor(x);};
@@ -528,17 +549,17 @@ function drawWorld(){
  pyramid(0,0,ez-7,7.5,8.5,C.rock);pyramid(-5.5,0,ez-6,4,5,C.stone2);pyramid(5.5,0,ez-6,4,5.5,C.stone2);
  disc(0,2.4,ez-4.6,2.3,C.black,18);
  for(let i=0;i<16;i++){const seed=i*37.7;
-  let z=8-((i*7.3+prog*.55)%105);if(z<ez-4)z=ez-4-((i*13)%20);
+  let z=8-((i*7.3+G.dist*.42)%105);if(z<ez-4)z=ez-4-((i*13)%20);
   for(const sd of[-1,1]){const x=sd*(4.6+((seed*sd)%3+3)%3);
    if((i+(sd>0?1:0))%3===0){box(x,.5,z,1.1,1,1.1,C.rock,.4);box(x+.5,1.15,z,0.7,.6,.7,C.stone,-.3);}
    else{cyl(x,1.1,z,.28,2.2,C.trunk,7);pyramid(x,2.0,z,1.5,2.6,i%2?C.leaf:C.leaf2);
     pyramid(x,3.4,z,1.05,2.0,i%2?C.leaf2:C.leaf);}}}
- for(let i=0;i<5;i++){const z=4-((i*19+prog*.55)%80);if(z<ez)continue;
+ for(let i=0;i<5;i++){const z=4-((i*19+G.dist*.42)%80);if(z<ez)continue;
   box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,.8);box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,-.8);}
- if(e.boss)for(let i=0;i<6;i++){const z=2-((i*11+prog*.55)%70);if(z<ez-1)continue;
+ if(e.boss)for(let i=0;i<6;i++){const z=2-((i*11+G.dist*.42)%70);if(z<ez-1)continue;
   flatDisc((i%2?1:-1)*3.6,.04,z,1.05,C.lava,14);flatDisc((i%2?1:-1)*3.6,.06,z,.6,hex("#ffb03a"),12);}
  const fall=G.state==="takedown"?Math.min(1,G.takedownT*1.6):0;
- drawEnemy(ez,fall,!!(G.attack&&G.attack.phase==="warn"));
+ drawEnemy(ez,fall,(G.attack&&G.attack.phase==="warn")?(G.attack.lines[0][1]>=0?1:-1):0);
  drawAttack();
  for(const pt of particles)box(pt.x,pt.y,pt.z,pt.size,pt.size,pt.size,pt.col,pt.life*5);
  drawMallow();
@@ -562,15 +583,16 @@ function drawWorld(){
  gl.drawArrays(gl.TRIANGLES,0,verts.length/6);}
 
 /* ---------- Ablauf ---------- */
-function startAttack(){const list=attackList(),[gi,type,name]=list[G.attackIdx%list.length];G.attackIdx++;
- const g=GEO[gi],f=attackFactor(g.double!==undefined);
- G.attack={ang:g.ang,off:g.off*f,double:g.double!==undefined?g.double*f:undefined,
-  type,name,phase:"warn",t:0,z:enemyZ()+1.5};
+function startAttack(){const list=attackList(),[gi,type,name,chain]=list[G.attackIdx%list.length];G.attackIdx++;
+ const g=GEO[gi],multi=g.lines!==undefined||g.double!==undefined,f=attackFactor(multi);
+ const lines=g.lines?g.lines.map(([ang,off])=>[ang,off*f])
+  :[[g.ang,g.off*f],...(g.double!==undefined?[[g.ang,g.double*f]]:[])];
+ G.attack={lines,type,name,chain,phase:"warn",t:0,z:-5.5};
  $("warn").textContent="⚠ "+name;$("warn").style.opacity=1;sWarn();
  if(type==="roar"||type==="lava")sRoar();}
 function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin=9;
- for(const off of[a.off,...(a.double!==undefined?[a.double]:[])]){
-  const r=applyCut(a.ang,off);
+ for(const[ang,off]of a.lines){
+  const r=applyCut(ang,off);
   if(r.hit){anyHit=true;coreHit=coreHit||r.coreHit;}else nearMin=Math.min(nearMin,r.near);}
  G.attack=null;$("warn").style.opacity=0;
  if(anyHit){G.combo=0;G.shake=1;G.hurt=.45;sCut();G.vib(90);
@@ -589,13 +611,13 @@ function lose(reason){G.state="lose";sLose();G.vib(160);diag("Niederlage Gegner 
  $("endStars").textContent="☆☆☆";
  $("endText").innerHTML=reason+"<br><br>Gegner: <b>"+enemy().name+"</b> · Geschafft: <b>"+
   Math.floor(G.dist)+" von "+G.total+" m</b><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+
-  "</b><br>Keine Coins — Coins gibt es nur für einen Sieg.";
+  "</b><br>Keine Coins — Coins gibt es nur nach dem Bossfight.";
  $("againBtn").textContent="↻ Nochmal versuchen";$("nextBtn").hidden=true;
  setTimeout(()=>{if(G.state==="lose")$("endCard").hidden=false;},900);updateHud();}
 function win(){G.state="end";const e=enemy(),m=massPct();
  const stars=m>=90?3:m>=60?2:1;G.score+=100+(m===100?250:0);
  const first=SAVE.stars[G.enemyIdx]===0;
- const earned=first?e.reward:Math.max(5,Math.round(e.reward*.2));
+ const earned=e.boss?(first?e.reward:50):0;
  SAVE.coins+=earned;SAVE.stars[G.enemyIdx]=Math.max(SAVE.stars[G.enemyIdx],stars);
  SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(10,G.enemyIdx+2));
  if(e.boss)SAVE.worldDone=true;
@@ -605,7 +627,7 @@ function win(){G.state="end";const e=enemy(),m=massPct();
  $("endText").innerHTML=(e.boss?
    "Der Vulkan-Titan liegt! <b>Welt 1 Urzeit ist abgeschlossen.</b>":
    enemy().name+" liegt! Mallow hat den Takedown geschafft.")+
-  "<br><br>🪙 <b>+"+earned+" Coins</b>"+(first?"":" (Wiederholung)")+" · Gesamt: <b>"+SAVE.coins+" Coins</b>"+
+  (e.boss?"<br><br><b>+"+earned+" Coins</b>"+(first?"":" (Boss-Wiederholung)")+" · Gesamt: <b>"+SAVE.coins+" Coins</b>":"<br><br><b>Sterne und Punkte</b> — Coins gibt es nur nach dem Bossfight.")+
   "<br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Mallow übrig: <b>"+m+" %</b>";
  $("againBtn").textContent="↻ Nochmal spielen";
  $("nextBtn").hidden=!(G.enemyIdx<9);
@@ -618,8 +640,8 @@ function step(dt){G.time+=dt;
  for(const pt of particles){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.z+=pt.vz*dt;pt.vy-=8*dt;pt.life-=dt;}particles=particles.filter(pt=>pt.life>0);
  pieces=pieces.filter(pc=>pc.z<9);
  if(G.state==="play"){
-  G.px+=(G.tx-G.px)*Math.min(1,dt*14);
-  const surge=1+Math.min(.55,G.dist/G.total*.55)+(G.attack?0:.08);G.dist+=dt*(G.total/enemy().dur)*1.22*surge;
+  G.px+=(G.tx-G.px)*Math.min(1,dt*18);
+  const surge=1+Math.min(.35,G.dist/G.total*.35);G.dist+=dt*(G.total/enemy().dur)*surge;
   if(G.dist>=G.total){G.state="takedown";G.takedownT=0;G.attack=null;$("warn").style.opacity=0;
    popup("TAKEDOWN!");sSlash();}
   else{
@@ -630,9 +652,8 @@ function step(dt){G.time+=dt;
    if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
    else{const a=G.attack;a.t+=dt;
     if(a.phase==="warn"&&a.t>=warnTime()){a.phase="slash";a.t=0;sSlash();}
-    else if(a.phase==="slash"){a.z+=dt*38;if(a.z>=0)resolveAttack();
-     if(G.state==="play"&&!G.attack)
-      G.nextAttack=Math.max(.62,1.35-(G.dist/G.total)*.55-G.enemyIdx*.025);}}}
+    else if(a.phase==="slash"){a.z+=dt*34;if(a.z>=0){const chain=a.chain;resolveAttack();
+      if(G.state==="play")G.nextAttack=attackGap(chain);}}}}
   updateHud();}
  else if(G.state==="takedown"){G.takedownT+=dt;
   G.px+=(0-G.px)*Math.min(1,dt*5);
@@ -696,7 +717,9 @@ if(DEMO){
   if(DEMO==="play"){G.dist=G.total*.38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
   if(DEMO==="boss"){G.dist=G.total*.55;G.phase=2;G.px=.6;G.tx=.6;G.score=640;G.combo=7;}
   if(DEMO==="warn"){G.dist=G.total*.55;if(enemy().boss)G.phase=2;G.px=.9;G.tx=.9;G.time=0;
-   G.attackIdx=enemy().boss?0:0;startAttack();}
+   const want=parseInt(PARAMS.get("atk")||"0",10);
+   if(want>0){const list=attackList();G.attackIdx=Math.max(0,list.findIndex(a=>a[0]===want));}
+   startAttack();}
   if(DEMO==="hit"){G.dist=G.total*.62;G.px=.25;G.tx=.25;G.score=210;
    applyCut(.55,.95);if(pieces[0]){pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;}
    G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
