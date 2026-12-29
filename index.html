@@ -8,39 +8,52 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1a2b1e;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;pointer-events:none;z-index:5}
-.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.pill{background:rgba(10,25,15,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;backdrop-filter:blur(4px)}
-#goal{text-align:center;font-size:21px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-top:8px}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;pointer-events:none;z-index:5}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.pill{background:rgba(10,25,15,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;backdrop-filter:blur(4px);white-space:nowrap}
+#goal{text-align:center;font-size:20px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-top:8px}
 #barWrap{height:14px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.5);border-radius:999px;margin-top:8px;overflow:hidden}
-#bar{height:100%;width:0%;background:linear-gradient(90deg,#ffd23f,#ff7b39);border-radius:999px;}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#ffd23f,#ff7b39);border-radius:999px}
 #massWrap{height:10px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.4);border-radius:999px;margin-top:6px;overflow:hidden}
 #mass{height:100%;width:100%;background:#ff8fb5}
 #massLabel{font-size:12px;font-weight:800;text-align:center;margin-top:3px;text-shadow:0 1px 2px #000}
 #popup{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(24px,8vw,34px);padding:0 16px;font-weight:1000;color:#ffd23f;text-shadow:0 3px 0 #7a3b00,0 5px 14px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:6;transform:scale(.8)}
-#warn{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:24px;font-weight:1000;color:#ff4757;text-shadow:0 2px 0 #fff,0 4px 12px rgba(0,0,0,.7);opacity:0;pointer-events:none;z-index:6}
+#warn{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:24px;font-weight:1000;color:#ff4757;text-shadow:0 2px 0 #fff,0 4px 12px rgba(0,0,0,.7);opacity:0;pointer-events:none;z-index:6;padding:0 12px}
 .controls{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:center;gap:10px;z-index:7;padding:0 14px}
 button{font:inherit;font-weight:900;border:0;border-radius:999px;padding:14px 22px;font-size:17px;background:#ffd23f;color:#3a2400;box-shadow:0 5px 0 #b8860b;cursor:pointer}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #b8860b}
 button.small{background:rgba(10,25,15,.8);color:#fff;border:2px solid rgba(255,255,255,.4);box-shadow:none;padding:11px 16px;font-size:15px}
-.card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px;background:rgba(5,15,8,.35)}
+.card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:8px;background:rgba(5,15,8,.55)}
 .card[hidden]{display:none}
-.panel{background:rgba(12,30,18,.94);border:3px solid #ffd23f;border-radius:28px;padding:26px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-.panel h1{margin:0 0 6px;font-size:38px;line-height:1.05;color:#ffd23f}
+.panel{background:rgba(12,30,18,.95);border:3px solid #ffd23f;border-radius:28px;padding:16px 16px;max-width:420px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:97dvh;overflow-y:auto}
+.panel h1{margin:0 0 1px;font-size:28px;line-height:1.05;color:#ffd23f}
 .panel h2{margin:0 0 10px;font-size:30px;color:#ffd23f}
-.panel p{margin:8px 0;font-size:17px;line-height:1.45}
-.panel .big{font-size:20px;font-weight:900}
+.panel p{margin:5px 0;font-size:15px;line-height:1.38}
+.panel .big{font-size:19px;font-weight:900}
 .stars{font-size:44px;letter-spacing:6px;color:#ffd23f;text-shadow:0 3px 0 rgba(0,0,0,.4)}
-.panel button{margin-top:14px;width:100%}
+.panel button{margin-top:9px;width:100%;padding:12px 18px}
 .panel button.small{width:auto}
+#worldLine{font-weight:900;font-size:17px}
+#progressLine{font-size:14px;font-weight:800;opacity:.95}
+#enemyGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
+.enemyBtn{background:rgba(255,255,255,.09);color:#fff;border:2px solid rgba(255,255,255,.28);border-radius:14px;box-shadow:none;padding:5px 8px;font-size:12.2px;letter-spacing:-.3px;text-align:left;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enemyBtn:active{transform:none;box-shadow:none}
+.enemyBtn .sub{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enemyBtn .meta{display:block;font-size:11.5px;font-weight:900;color:#ffd23f;margin-top:2px}
+.enemyBtn.sel{border-color:#ffd23f;background:rgba(255,210,63,.20)}
+.enemyBtn.locked{opacity:.5}
+.enemyBtn.bossBtn{border-color:#ff4757;background:rgba(255,71,87,.16)}
+.enemyBtn.bossBtn.sel{border-color:#ffd23f}
+#detailBox{background:rgba(0,0,0,.32);border-radius:16px;padding:8px 11px;margin-top:8px;font-size:13.5px;line-height:1.36}
+#selectHint{min-height:20px;font-size:13.5px;font-weight:800;color:#ffb3ba;margin-top:6px}
 #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);text-align:center;font-weight:900;font-size:16px;text-shadow:0 2px 4px #000;z-index:5;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div class="hud">
-  <div class="row"><div class="pill" id="score">Punkte: 0</div><div class="pill" id="combo">Combo: ×1</div></div>
-  <div id="goal">Erreiche den Raptor!</div>
+  <div class="row"><div class="pill" id="score">Punkte: 0</div><div class="pill" id="combo">Combo: ×1</div><div class="pill" id="coins">🪙 0</div></div>
+  <div id="goal">Erreiche den Gegner!</div>
   <div id="barWrap"><div id="bar"></div></div>
   <div id="massWrap"><div id="mass"></div></div>
   <div id="massLabel">Mallow: 100 % übrig</div>
@@ -56,10 +69,13 @@ button.small{background:rgba(10,25,15,.8);color:#fff;border:2px solid rgba(255,2
 
 <div class="card" id="startCard">
   <div class="panel">
-    <h1>Don't Get<br>Sliced!</h1>
-    <p class="big">Urzeit · Gegner 1: Raptor</p>
-    <p>Du bist <b>Mallow</b>, der Marshmallow. Laufe auf den Raptor zu und weiche seinen Krallen aus. Jeder Treffer schneidet wirklich ein Stück von dir ab!</p>
-    <p><b>Ziehen: links / rechts</b><br>Pass auf die rote Warnlinie auf.<br>Verlierst du deinen rosa Kern oder bleibst du unter 25 % übrig, ist es vorbei.</p>
+    <h1>Don't Get Sliced!</h1>
+    <p id="worldLine">🌋 Welt 1: Urzeit</p>
+    <p id="progressLine"></p>
+    <p>Du bist <b>Mallow</b>: <b>ziehen links/rechts</b>, roter Warnlinie ausweichen — jeder Treffer schneidet ein Stück ab! Kern weg oder unter 25 % = vorbei. Coins/Sterne nur für einen Sieg.</p>
+    <div id="enemyGrid"></div>
+    <div id="detailBox"></div>
+    <div id="selectHint"></div>
     <button id="playBtn">▶ Spielen</button>
     <button class="small" id="supportBtn">Bericht an Support senden</button>
   </div>
@@ -71,6 +87,9 @@ button.small{background:rgba(10,25,15,.8);color:#fff;border:2px solid rgba(255,2
     <p>Das Spiel wartet auf dich.</p>
     <button id="resumeBtn">▶ Weiter</button>
     <button class="small" id="pauseRestartBtn">↻ Neustart</button>
+    <button class="small" id="pauseSelectBtn">Gegnerauswahl</button>
+    <button class="small" id="pauseSoundBtn">🔊 Ton an</button>
+    <button class="small" id="pauseSupportBtn">Bericht an Support senden</button>
   </div>
 </div>
 
@@ -79,7 +98,9 @@ button.small{background:rgba(10,25,15,.8);color:#fff;border:2px solid rgba(255,2
     <h2 id="endTitle">BESIEGT!</h2>
     <div class="stars" id="endStars">★★★</div>
     <p id="endText"></p>
+    <button id="nextBtn">▶ Nächster Gegner</button>
     <button id="againBtn">↻ Nochmal spielen</button>
+    <button class="small" id="selectBtn">Gegnerauswahl</button>
   </div>
 </div>
 
@@ -88,7 +109,8 @@ button.small{background:rgba(10,25,15,.8);color:#fff;border:2px solid rgba(255,2
 const $=id=>document.getElementById(id);
 const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
 if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
-const VERSION="3D-Kern-Test 1";
+const VERSION="Welt 1 Urzeit (10 Gegner)";
+const PARAMS=new URLSearchParams(location.search), DEMO=PARAMS.get("demo");
 function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
 diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
 
@@ -107,7 +129,8 @@ function matLook(e,c,up){let z=norm(sub(e,c)),x=norm(cross(up,z)),y=cross(z,x);
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
 dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l);};
 
-/* Geometrie-Sammler: Dreiecke mit Farbe, einfache Lichtschattierung */
+/* Geometrie-Sammler: Dreiecke mit Farbe, einfache Lichtschattierung.
+   Alle Modelle sind eigene Low-Poly-Konstruktionen aus Boxen/Pyramiden/Zylindern. */
 let verts=[];
 const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
 function tri(a,b,c,col){const n=norm(cross(sub(b,a),sub(c,a)));const l=.78+.22*Math.abs(dot(n,norm([.4,.8,.6])));
@@ -129,8 +152,13 @@ function pyramid(cx,cy,cz,r,h,col,rz=0){const pts=[];for(let i=0;i<6;i++){const 
 function cyl(cx,cy,cz,r,h,col,seg=10,rz=0){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
  const p=(a,y)=>{const q=rot([Math.cos(a)*r,y,Math.sin(a)*r],0,0,rz);return[cx+q[0],cy+q[1],cz+q[2]];};
  quad(p(a1,-h/2),p(a2,-h/2),p(a2,h/2),p(a1,h/2),col);}}
+function disc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+ tri([cx,cy,cz],[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,cz],[cx+Math.cos(a2)*r,cy+Math.sin(a2)*r,cz],col);}}
+function flatDisc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+ tri([cx,cy,cz],[cx+Math.cos(a2)*r,cy,cz+Math.sin(a2)*r],[cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r],col);}}
 
-/* ---------- Spielfigur: Polygon, exakt geschnitten ---------- */
+/* ---------- Spielfigur: Polygon, exakt geschnitten (unveränderter Kern) ---------- */
+const PLAYER_Y=.78,PATH_HALF=2.1;
 function roundedRect(w,h,r,n=5){const pts=[],cs=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,90],[-w/2+r,-h/2+r,180],[w/2-r,-h/2+r,270]];
  for(const[cx,cy,a0]of cs)for(let i=0;i<=n;i++){const a=(a0+i/n*90)*Math.PI/180;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,cut:false});}
  return pts;}
@@ -142,18 +170,16 @@ function clipPoly(poly,nx,ny,d){
   if(va<=0)out.push({x:a.x,y:a.y,cut:a.cut});
   if((va<0&&vb>0)||(va>0&&vb<0)){const t=va/(va-vb);
    out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,cut:true,entry:va<0});}}
- /* Kante vom Eintritts- zum Austrittspunkt ist die Schnittkante */
- for(let i=0;i<out.length;i++){const a=out[i];if(a.entry){a.cut=true;}}
+ for(let i=0;i<out.length;i++){const a=out[i];if(a.entry)a.cut=true;}
  return out;}
 const CORE={x:0,y:-.08,r:.14};
 let playerPoly,origArea,pieces=[];
 function resetPlayer(){playerPoly=roundedRect(1.15,1.35,.34);origArea=area(playerPoly);pieces=[];}
 resetPlayer();
 function massPct(){return Math.round(area(playerPoly)/origArea*100);}
-
-/* Angriff = Schnittebene: Linie mit Winkel, Abstand vom Weltzentrum */
+/* Angriff = Schnittebene: Linie mit Winkel, Abstand vom Weltzentrum.
+   Nur der berührte Teil wird exakt abgetrennt, rosa Schnittfläche, Stück fliegt weg. */
 function applyCut(ang,offset){
- /* Linie: Punkte p mit n·p = offset, n = Normale. In Spieler-Koordinaten: */
  const nx=Math.cos(ang),ny=Math.sin(ang);
  const dLocal=offset-(nx*G.px+ny*PLAYER_Y);
  const vals=playerPoly.map(p=>nx*p.x+ny*p.y-dLocal);
@@ -169,33 +195,133 @@ function applyCut(ang,offset){
  playerPoly=kept;
  return{hit:true,coreHit,lostArea:area(lost)};}
 
+/*QA-DATA-START*/
+/* Angriffs-Geometrien: Winkel + Versatz der Schnittlinie (+ zweite Linie bei Doppel-Angriffen).
+   Jede Geometrie lässt rechnerisch eine sichere Spur auf dem Weg frei (QA: qa-check.mjs). */
+const GEO=[
+ {ang:0,off:-1.25},{ang:0,off:1.25},{ang:.6,off:-.9},{ang:-.6,off:.9},
+ {ang:0,off:0},{ang:.9,off:-1.05},{ang:-.9,off:1.05},{ang:0,off:-1.5,double:1.5},
+ {ang:.5,off:0},{ang:0,off:-.85,double:.95},{ang:-.7,off:-.35},{ang:.7,off:.35},
+ {ang:0,off:1.05},{ang:0,off:-1.05},{ang:.8,off:.15},{ang:-.8,off:-.15}];
+/* Welt 1 Urzeit: 10 Gegner nacheinander, Nr. 10 ist der Boss mit 3 Phasen.
+   atk-Eintrag: [Geometrie-Index, Angriffsart, Warntext]. Coins nur als Sieg-Belohnung. */
+const ENEMIES=[
+ {name:"Raptor",sub:"Schnelle Krallen",desc:"Weiche den Krallen aus: links, rechts, schräg und als Doppel-Kralle.",
+  kind:"biped",scale:1.32,dist:100,dur:30,warn:.95,reward:30,
+  body:"#5d8a4a",body2:"#4a7038",belly:"#d9e6b8",accent:"#f5f0dc",sky:"#87c5e8",ground:"#3e7d3a",feat:["spikes","claws"],
+  atk:[[0,"claw","Kralle links!"],[1,"claw","Kralle rechts!"],[2,"claw","Schräge Kralle!"],[3,"claw","Schräge Kralle!"],
+       [4,"claw","Kralle in der Mitte!"],[5,"claw","Steile Kralle!"],[6,"claw","Steile Kralle!"],
+       [7,"claw","Doppel-Kralle — Mitte frei!"],[8,"claw","Diagonale durch die Mitte!"],[9,"claw","Krallen-Engpass!"],
+       [10,"claw","Kreuz-Kralle!"],[11,"claw","Kreuz-Kralle!"],[13,"claw","Kralle links!"],[14,"claw","Letzte Kralle!"]]},
+ {name:"Triceratops",sub:"Horn und Kopfschild",desc:"Drei Hörner und ein breiter Kopfschild: Hornstöße und Schild-Rammen.",
+  kind:"quad",scale:1.38,dist:105,dur:32,warn:.93,reward:40,
+  body:"#7d8aa0",body2:"#5f6d84",belly:"#cfd8e4",accent:"#e8873a",sky:"#8fc7e8",ground:"#407a3c",feat:["frill","horns"],
+  atk:[[0,"horn","Hornstoß links!"],[1,"horn","Hornstoß rechts!"],[4,"horn","Horn in der Mitte!"],
+       [2,"ram","Kopfschild-Ramme!"],[3,"ram","Kopfschild-Ramme!"],[7,"horn","Doppel-Horn — Mitte frei!"],
+       [12,"horn","Hornstoß rechts!"],[13,"horn","Hornstoß links!"],[8,"horn","Schräges Horn!"],
+       [9,"horn","Horn-Engpass!"],[10,"ram","Schild-Kreuz!"],[11,"ram","Schild-Kreuz!"],[15,"horn","Letztes Horn!"]]},
+ {name:"Stegosaurus",sub:"Stachelschwanz",desc:"Rückenplatten und ein Schwanz voller Stacheln: Vorsicht bei den Schwanzschlägen.",
+  kind:"quad",scale:1.4,dist:110,dur:34,warn:.91,reward:50,
+  body:"#4a8a7d",body2:"#386b60",belly:"#cfe6d4",accent:"#e8873a",sky:"#92c4de",ground:"#3c7a40",feat:["plates","tailspikes"],
+  atk:[[0,"tail","Stachelschwanz links!"],[1,"tail","Stachelschwanz rechts!"],[2,"spike","Rückenstachel!"],
+       [3,"spike","Rückenstachel!"],[4,"tail","Schwanz in der Mitte!"],[7,"spike","Doppel-Stachel — Mitte frei!"],
+       [5,"spike","Steiler Stachel!"],[6,"spike","Steiler Stachel!"],[9,"tail","Schwanz-Engpass!"],
+       [8,"tail","Schräger Schwanzschlag!"],[10,"spike","Stachel-Kreuz!"],[11,"spike","Stachel-Kreuz!"],[14,"tail","Letzter Schwanzschlag!"]]},
+ {name:"Pteranodon",sub:"Flügel und Schnabel",desc:"Er kreist über dem Weg: breite Flügelschläge und ein spitzer Schnabel.",
+  kind:"flyer",scale:1.3,dist:110,dur:34,warn:.9,reward:60,
+  body:"#8a6bb5",body2:"#6d5296",belly:"#e4d8f5",accent:"#f0a03c",sky:"#9fd0ee",ground:"#43803f",feat:["wings","beak","crest"],
+  atk:[[0,"wing","Flügelschlag links!"],[1,"wing","Flügelschlag rechts!"],[2,"wing","Schräger Flügel!"],
+       [3,"wing","Schräger Flügel!"],[4,"beak","Schnabel in der Mitte!"],[7,"wing","Beide Flügel — Mitte frei!"],
+       [5,"beak","Steiler Schnabelstoß!"],[6,"beak","Steiler Schnabelstoß!"],[8,"wing","Flügel-Diagonale!"],
+       [9,"wing","Flügel-Engpass!"],[10,"beak","Schnabel-Kreuz!"],[11,"beak","Schnabel-Kreuz!"],[15,"wing","Letzter Flügelschlag!"]]},
+ {name:"Säbelzahntiger",sub:"Biss und Pranken",desc:"Lange Reißzähne und schwere Pranken: Der Biss kommt als Doppellinie.",
+  kind:"quad",scale:1.34,dist:115,dur:36,warn:.88,reward:70,
+  body:"#d98a3c",body2:"#b56f2a",belly:"#f7e3c2",accent:"#ffffff",sky:"#8ec2e2",ground:"#3f7d3a",feat:["saber","stripes","paws"],
+  atk:[[0,"paw","Pranke links!"],[1,"paw","Pranke rechts!"],[4,"bite","Biss in der Mitte!"],
+       [2,"bite","Schräger Biss!"],[3,"bite","Schräger Biss!"],[7,"paw","Beide Pranken — Mitte frei!"],
+       [12,"paw","Pranke rechts!"],[13,"paw","Pranke links!"],[8,"bite","Biss-Diagonale!"],
+       [9,"paw","Pranken-Engpass!"],[10,"bite","Kreuz-Biss!"],[11,"bite","Kreuz-Biss!"],[14,"bite","Letzter Biss!"]]},
+ {name:"Ankylosaurus",sub:"Keulenschwanz und Panzer",desc:"Ein Panzer aus Knochenplatten und eine schwere Schwanzkeule.",
+  kind:"quad",scale:1.42,dist:120,dur:38,warn:.86,reward:80,
+  body:"#8a7355",body2:"#6e5a40",belly:"#e0d2b2",accent:"#5a4a34",sky:"#8abfdd",ground:"#3d7a3e",feat:["armor","club"],
+  atk:[[0,"club","Keulenschwanz links!"],[1,"club","Keulenschwanz rechts!"],[4,"club","Keule in der Mitte!"],
+       [2,"ram","Panzer-Ramme!"],[3,"ram","Panzer-Ramme!"],[7,"club","Doppel-Keule — Mitte frei!"],
+       [5,"club","Steile Keule!"],[6,"club","Steile Keule!"],[9,"club","Keulen-Engpass!"],
+       [8,"tail","Schräger Schwanz!"],[10,"club","Keulen-Kreuz!"],[11,"club","Keulen-Kreuz!"],[15,"club","Letzte Keule!"]]},
+ {name:"Mammut",sub:"Stoßzähne und Rüssel",desc:"Gebogene Stoßzähne, ein schwingender Rüssel und schwere Stampfer.",
+  kind:"quad",scale:1.48,dist:120,dur:38,warn:.85,reward:90,
+  body:"#7a5c42",body2:"#5f4630",belly:"#c9a87e",accent:"#f5ecd8",sky:"#94c6e4",ground:"#417c3d",feat:["trunk","tusks","ears"],
+  atk:[[0,"tusk","Stoßzahn links!"],[1,"tusk","Stoßzahn rechts!"],[4,"trunk","Rüssel in der Mitte!"],
+       [2,"trunk","Rüssel-Schlag!"],[3,"trunk","Rüssel-Schlag!"],[7,"tusk","Beide Stoßzähne — Mitte frei!"],
+       [12,"stomp","Stampfer rechts!"],[13,"stomp","Stampfer links!"],[8,"trunk","Rüssel-Diagonale!"],
+       [9,"stomp","Stampf-Engpass!"],[10,"tusk","Stoßzahn-Kreuz!"],[11,"tusk","Stoßzahn-Kreuz!"],[14,"trunk","Letzter Rüssel-Schlag!"]]},
+ {name:"Riesenlibelle",sub:"Flügel und Beine",desc:"Vier durchsichtige Flügel und lange Beine: schnell und unberechenbar.",
+  kind:"insect",scale:1.28,dist:125,dur:40,warn:.83,reward:100,
+  body:"#3c9ab5",body2:"#2c7a92",belly:"#c2ecf7",accent:"#bfeef7",sky:"#a5d6f0",ground:"#448242",feat:["insectwings","legs","bigeyes"],
+  atk:[[0,"wing","Flügel links!"],[1,"wing","Flügel rechts!"],[2,"leg","Bein-Schlag!"],
+       [3,"leg","Bein-Schlag!"],[4,"bite","Biss in der Mitte!"],[7,"wing","Alle Flügel — Mitte frei!"],
+       [5,"leg","Steiles Bein!"],[6,"leg","Steiles Bein!"],[8,"wing","Flügel-Diagonale!"],
+       [9,"leg","Bein-Engpass!"],[10,"wing","Flügel-Kreuz!"],[11,"wing","Flügel-Kreuz!"],[15,"bite","Letzter Biss!"]]},
+ {name:"Tyrannosaurus",sub:"Riesenbiss",desc:"Der König der Urzeit: riesiges Maul, kleine Arme, ein Brüllen wie Donner.",
+  kind:"biped",scale:1.52,dist:130,dur:44,warn:.8,reward:120,
+  body:"#5a6e3c",body2:"#46562e",belly:"#d8e0b8",accent:"#f5f0dc",sky:"#86b8d8",ground:"#3a7538",feat:["bighead","tinyarms","spikes"],
+  atk:[[0,"bite","Biss links!"],[1,"bite","Biss rechts!"],[4,"bite","Biss in der Mitte!"],
+       [2,"claw","Krallen-Schlag!"],[3,"claw","Krallen-Schlag!"],[7,"bite","Doppel-Biss — Mitte frei!"],
+       [12,"tail","Schwanz rechts!"],[13,"tail","Schwanz links!"],[8,"bite","Biss-Diagonale!"],
+       [9,"roar","Brüll-Engpass!"],[10,"bite","Kreuz-Biss!"],[11,"bite","Kreuz-Biss!"],[14,"bite","Letzter Riesenbiss!"]]},
+ {name:"Vulkan-Titan",sub:"Lava, Hörner, Flügel",desc:"Der Boss der Urzeit: drei Phasen — erst Krallen und Biss, dann Lava, am Ende alles zugleich.",
+  kind:"boss",scale:1.58,dist:140,dur:50,warn:.82,reward:250,boss:true,
+  body:"#4a3436",body2:"#352426",belly:"#8a4a3a",accent:"#ff6b35",sky:"#c98a6b",ground:"#4a5c34",feat:["wings","horns","lava","spikes"],
+  atkP:[
+   [[0,"claw","Titanen-Kralle links!"],[1,"claw","Titanen-Kralle rechts!"],[4,"bite","Titanen-Biss!"],
+    [2,"tail","Titanen-Schwanz!"],[3,"tail","Titanen-Schwanz!"],[7,"claw","Doppel-Kralle — Mitte frei!"],
+    [8,"bite","Biss-Diagonale!"],[10,"claw","Krallen-Kreuz!"]],
+   [[0,"lava","Lava-Strahl links!"],[1,"lava","Lava-Strahl rechts!"],[4,"lava","Lava in der Mitte!"],
+    [2,"wing","Feuerflügel!"],[3,"wing","Feuerflügel!"],[7,"lava","Lava links und rechts — Mitte frei!"],
+    [9,"lava","Lava-Engpass!"],[11,"spike","Glut-Stachel!"]],
+   [[9,"lava","Lava-Engpass!"],[8,"bite","Titanen-Biss-Diagonale!"],[7,"lava","Lava überall — Mitte frei!"],
+    [10,"claw","Krallen-Kreuz!"],[11,"lava","Lava-Kreuz!"],[4,"roar","Titanen-Brüllen!"],
+    [14,"lava","Letzter Lava-Strahl!"],[15,"bite","Letzter Titanen-Biss!"]]]}
+];
+/*QA-DATA-END*/
+
+/* ---------- Spielstand: Fortschritt, Sterne, Coins (nur Sieg-Belohnung) ---------- */
+const SAVE_KEY="dgs-world1-v1";
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+ if(s&&Array.isArray(s.stars))return{unlocked:Math.min(10,Math.max(1,s.unlocked|0||1)),
+  stars:Array.from({length:10},(_,i)=>Math.min(3,Math.max(0,s.stars[i]|0))),
+  coins:Math.max(0,s.coins|0),worldDone:!!s.worldDone};}catch(e){}
+ return{unlocked:1,stars:Array(10).fill(0),coins:0,worldDone:false};}
+let SAVE=loadSave();
+if(DEMO==="select")SAVE={unlocked:4,stars:[3,2,1,0,0,0,0,0,0,0],coins:145,worldDone:false};
+function persist(){if(DEMO)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
+
 /* ---------- Spielzustand ---------- */
-const PLAYER_Y=.78,PATH_HALF=2.1,TOTAL=100;
-const G={state:"start",dist:0,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
- attack:null,nextAttack:2.2,attackIdx:0,shake:0,hurt:0,takedownT:0,slowmo:0,sound:localStorage.getItem("dgs-sound")!=="0"};
-/* Angriffsfolge: Winkel, Versatz, Name. Sichere Spur immer vorhanden (Weg -2.1..2.1). */
-const PATTERN=[
- {ang:0,off:-1.25,name:"Kralle links!"},{ang:0,off:1.25,name:"Kralle rechts!"},
- {ang:.6,off:-.9,name:"Schräge Kralle!"},{ang:-.6,off:.9,name:"Schräge Kralle!"},
- {ang:0,off:0,name:"Kralle in der Mitte!"},
- {ang:.9,off:-1.1,name:"Steile Kralle!"},{ang:-.9,off:1.1,name:"Steile Kralle!"},
- {ang:0,off:-1.5,double:1.5,name:"Doppel-Kralle — Mitte frei!"},
- {ang:.5,off:0,name:"Diagonale durch die Mitte!"},
- {ang:0,off:-.75,double:.85,name:"Engpass!"},
- {ang:-.7,off:-.4,name:"Kreuz-Kralle!"},{ang:.7,off:.4,name:"Kreuz-Kralle!"},
- {ang:0,off:1.1,name:"Kralle rechts!"},{ang:0,off:-1.1,name:"Kralle links!"},
- {ang:.8,off:.2,name:"Letzte Kralle!"}];
-function resetGame(){resetPlayer();Object.assign(G,{dist:0,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
- attack:null,nextAttack:2.4,attackIdx:0,shake:0,hurt:0,takedownT:0});
- $("endCard").hidden=true;$("pauseCard").hidden=true;updateHud();}
-function popup(txt,col){const p=$("popup");p.textContent=txt;if(col)p.style.color=col;
- p.animate([{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"scale(1.12)",offset:.25},{opacity:1,transform:"scale(1)",offset:.6},{opacity:0,transform:"scale(1)"}],{duration:950,easing:"ease-out"});}
-function updateHud(){$("score").textContent="Punkte: "+G.score;
+const G={state:"start",enemyIdx:0,selected:0,dist:0,total:100,px:0,tx:0,score:0,combo:0,bestCombo:0,time:0,
+ attack:null,nextAttack:2.4,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,freeze:false,
+ sound:localStorage.getItem("dgs-sound")!=="0"};
+const enemy=()=>ENEMIES[G.enemyIdx];
+function attackList(){const e=enemy();return e.boss?e.atkP[G.phase-1]:e.atk;}
+/* Spätere Gegner schneiden etwas enger — die sichere Spur bleibt immer bestehen (QA-geprüft). */
+function attackFactor(double){let f=1-G.enemyIdx*0.015;if(enemy().boss&&G.phase===3)f*=0.97;
+ return double?Math.max(.9,f):f;}
+function warnTime(){return enemy().warn-(enemy().boss?(G.phase-1)*0.07:0);}
+function resetGame(){resetPlayer();const e=enemy();
+ Object.assign(G,{dist:0,total:e.dist,px:0,tx:0,score:0,combo:0,bestCombo:0,
+  attack:null,nextAttack:2.4,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false});
+ $("endCard").hidden=true;$("pauseCard").hidden=true;$("warn").style.opacity=0;updateHud();}
+function popup(txt,col){const p=$("popup");p.textContent=txt;p.style.color=col||"#ffd23f";
+ p.animate([{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"scale(1.12)",offset:.25},{opacity:1,transform:"scale(1)",offset:.6},{opacity:0,transform:"scale(1)"}],{duration:1100,easing:"ease-out"});}
+function updateHud(){const e=enemy();
+ $("score").textContent="Punkte: "+G.score;
  $("combo").textContent="Combo: ×"+(1+Math.floor(G.combo/3))+(G.combo>0?" ("+G.combo+")":"");
- $("bar").style.width=Math.min(100,G.dist)+"%";
+ $("coins").textContent="🪙 "+SAVE.coins;
+ $("bar").style.width=Math.min(100,G.dist/G.total*100)+"%";
  const m=massPct();$("mass").style.width=m+"%";$("mass").style.background=m<40?"#ff4757":"#ff8fb5";
  $("massLabel").textContent="Mallow: "+m+" % übrig";
- $("goal").textContent=G.state==="takedown"?"Takedown!":"Erreiche den Raptor! · "+Math.max(0,Math.ceil(TOTAL-G.dist))+" m";}
+ $("goal").textContent=G.state==="takedown"?"Takedown!":
+  (e.boss?"👑 BOSS: ":"Gegner "+(G.enemyIdx+1)+"/10: ")+e.name+" · "+Math.max(0,Math.ceil(G.total-G.dist))+" m";
+ $("hint").style.visibility=G.state==="play"?"visible":"hidden";}
 function beep(f,d=.12,type="sine",v=.15,slide=0){if(!G.sound)return;try{
  G.ac=G.ac||new(window.AudioContext||window.webkitAudioContext)();if(G.ac.state==="suspended")G.ac.resume();
  const o=G.ac.createOscillator(),g=G.ac.createGain();o.type=type;o.frequency.value=f;
@@ -204,22 +330,43 @@ function beep(f,d=.12,type="sine",v=.15,slide=0){if(!G.sound)return;try{
  o.connect(g).connect(G.ac.destination);o.start();o.stop(G.ac.currentTime+d);}catch(e){}}
 const sWarn=()=>beep(520,.18,"square",.05,420),sSlash=()=>beep(1400,.22,"sawtooth",.07,-1150),
  sCut=()=>{beep(300,.25,"sawtooth",.16,-220);beep(90,.3,"sine",.2,-40);},
- sNear=()=>beep(900,.1,"sine",.08,500),sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.14),i*130));},
+ sNear=()=>beep(900,.1,"sine",.08,500),
+ sRoar=()=>{beep(110,.7,"sawtooth",.18,60);beep(75,.8,"square",.12,30);},
+ sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.14),i*130));},
  sLose=()=>beep(220,.6,"triangle",.15,-140);
 if(navigator.vibrate)G.vib=ms=>{try{navigator.vibrate(ms);}catch(e){}};else G.vib=()=>{};
 
-/* ---------- Welt zeichnen (Urzeit) ---------- */
-const C={sky:hex("#87c5e8"),grass:hex("#3e7d3a"),grass2:hex("#356e33"),stone:hex("#9a958c"),
- stone2:hex("#857f75"),trunk:hex("#6b4a2b"),leaf:hex("#2e6b34"),leaf2:hex("#3f8a3d"),
- mallow:hex("#ffffff"),mallowSide:hex("#f3e9e4"),pink:hex("#ff8fb5"),pinkDeep:hex("#ff5c8a"),
- black:hex("#1c1c22"),raptor:hex("#5d8a4a"),raptor2:hex("#4a7038"),belly:hex("#d9e6b8"),
- claw:hex("#f5f0dc"),red:hex("#ff2e3e"),warn:hex("#ff4757"),rock:hex("#7d766b"),
- volcano:hex("#6e6259"),lava:hex("#ff6b35"),bone:hex("#efe6cf")};
-function disc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
- tri([cx,cy,cz],[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,cz],[cx+Math.cos(a2)*r,cy+Math.sin(a2)*r,cz],col);}}
+/* ---------- Gegnerauswahl ---------- */
+function starStr(n){return"★".repeat(n)+"☆".repeat(3-n);}
+function renderSelect(){
+ const done=SAVE.stars.filter(s=>s>0).length,totalStars=SAVE.stars.reduce((a,b)=>a+b,0);
+ $("progressLine").textContent="🪙 "+SAVE.coins+" Coins · ⭐ "+totalStars+"/30 Sterne · Besiegt: "+done+"/10"+
+  (SAVE.worldDone?" · 🏆 Welt abgeschlossen!":"");
+ const grid=$("enemyGrid");grid.innerHTML="";
+ ENEMIES.forEach((e,i)=>{
+  const locked=i>=SAVE.unlocked,b=document.createElement("button");
+  b.className="enemyBtn"+(e.boss?" bossBtn":"")+(locked?" locked":"")+(i===G.selected?" sel":"");
+  b.innerHTML=(locked?"🔒 ":"")+(e.boss?"👑 ":(i+1)+" · ")+e.name+
+   "<span class='meta'>"+starStr(SAVE.stars[i])+" · 🪙 "+e.reward+(e.boss?" · BOSS":" Coins")+"</span>";
+  b.onclick=()=>{if(locked){$("selectHint").textContent="🔒 Besiege zuerst Gegner "+i+": "+ENEMIES[i-1].name+".";beep(200,.15,"square",.06);return;}
+   $("selectHint").textContent="";G.selected=i;G.enemyIdx=i;resetGame();renderSelect();beep(660,.08,"triangle",.08);};
+  grid.appendChild(b);});
+ const e=ENEMIES[G.selected];
+ $("detailBox").innerHTML="<b>"+(e.boss?"👑 Boss":"Gegner "+(G.selected+1)+" von 10")+": "+e.name+"</b> — "+e.sub+
+  " · "+e.dist+" m · 🪙 "+e.reward+" Coins<br>"+e.desc+
+  (SAVE.stars[G.selected]>0?" · Beste Sterne: "+starStr(SAVE.stars[G.selected])+" (Wiederholung: 🪙 "+Math.max(5,Math.round(e.reward*.2))+")":"");
+ $("playBtn").textContent=e.boss?"▶ BOSS spielen":"▶ Gegner "+(G.selected+1)+" spielen";}
+function showSelect(){G.state="start";G.enemyIdx=G.selected;resetGame();
+ $("startCard").hidden=false;$("endCard").hidden=true;$("pauseCard").hidden=true;renderSelect();updateHud();}
+
+/* ---------- Welt zeichnen (Urzeit, eigene Low-Poly-Modelle) ---------- */
+const C={stone:hex("#9a958c"),stone2:hex("#857f75"),trunk:hex("#6b4a2b"),leaf:hex("#2e6b34"),
+ leaf2:hex("#3f8a3d"),mallow:hex("#ffffff"),mallowSide:hex("#f3e9e4"),pink:hex("#ff8fb5"),
+ pinkDeep:hex("#ff5c8a"),black:hex("#1c1c22"),claw:hex("#f5f0dc"),red:hex("#ff2e3e"),
+ warn:hex("#ff4757"),rock:hex("#7d766b"),volcano:hex("#6e6259"),lava:hex("#ff6b35"),bone:hex("#efe6cf")};
 function insidePoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
  const a=poly[i],b=poly[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))ins=!ins;}return ins;}
-function enemyZ(){return -46+G.dist*.40;} /* -46 → -6 */
+function enemyZ(){return -46+(G.dist/G.total)*40;} /* -46 → -6, Gegner wird sichtbar größer */
 function drawPrism(poly,cx,cy,cz,depth,frontCol,sideCol,cutCol,wob=1,rotZ=0){
  const P=poly.map(p=>{const q=rot([p.x*wob,p.y/wob,0],0,0,rotZ);return[cx+q[0],cy+q[1],cz];});
  const F=P.map(p=>[p[0],p[1],cz+depth/2]),B=P.map(p=>[p[0],p[1],cz-depth/2]);
@@ -228,73 +375,153 @@ function drawPrism(poly,cx,cy,cz,depth,frontCol,sideCol,cutCol,wob=1,rotZ=0){
   quad(B[i],B[j],F[j],F[i],poly[i].cut?cutCol:sideCol);}}
 function drawMallow(){
  const wob=1+Math.sin(G.time*11)*.045*(G.state==="play"?1:.4);
- const hurt=G.hurt>0;const mz=G.state==='takedown'?-Math.min(1,G.takedownT*1.6)*3.2:0;
- const my=PLAYER_Y+(G.state==='takedown'?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:0);
+ const hurt=G.hurt>0;const mz=G.state==="takedown"?-Math.min(1,G.takedownT*1.6)*3.2:0;
+ const my=PLAYER_Y+(G.state==="takedown"?Math.sin(Math.min(1,G.takedownT*1.8)*3.14)*.5:0);
  drawPrism(playerPoly,G.px,my,mz,.62,hurt?hex("#fff0f4"):C.mallow,C.mallowSide,C.pink,wob);
- /* Kern: rosa Herz-Kreis auf der Vorderseite */
- disc(G.px+CORE.x-.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);disc(G.px+CORE.x+.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);tri([G.px+CORE.x-.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x+.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x,my+CORE.y-.17,mz+.34],C.pinkDeep);
+ /* Kern: rosa Herz auf der Vorderseite */
+ disc(G.px+CORE.x-.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);disc(G.px+CORE.x+.07,my+CORE.y+.05,mz+.34,.085,C.pinkDeep,12);
+ tri([G.px+CORE.x-.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x+.14,my+CORE.y+.04,mz+.34],[G.px+CORE.x,my+CORE.y-.17,mz+.34],C.pinkDeep);
  disc(G.px+CORE.x-.07,my+CORE.y+.08,mz+.36,.03,hex("#ffffff"),8);
- /* Gesicht */
  const ey=my+.38,ex=.24;
  if(G.state==="lose"){for(const s of[-1,1]){box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,.7);box(G.px+s*ex,ey,mz+.34,.16,.045,.05,C.black,-.7);}}
  else{for(const s of[-1,1])if(insidePoly(playerPoly,s*ex,ey-PLAYER_Y))disc(G.px+s*ex,ey,mz+.34,.06,C.black,10);}
  box(G.px,my-.38,mz+.34,.2,.045,.05,C.black,hurt?.25:0);
  for(const s of[-1,1])if(insidePoly(playerPoly,s*.42,.08))disc(G.px+s*.42,my+.08,mz+.33,.09,hex("#ffc2d4"),10);
- /* Füße */
  const step=Math.sin(G.time*11)*.12;
  box(G.px-.28,.07+Math.max(0,step)+(my-PLAYER_Y),mz+.05,.3,.14,.42,C.pinkDeep);
  box(G.px+.28,.07+Math.max(0,-step)+(my-PLAYER_Y),mz+.05,.3,.14,.42,C.pinkDeep);
  for(const pc of pieces)drawPrism(pc.poly,pc.x,pc.y,pc.z,.6,C.mallow,C.mallowSide,C.pink,1,pc.rot);}
-function drawRaptor(z,scale,fall,attackPose){
- const bob=Math.sin(G.time*3.2)*.08,s=scale;
- const gy=0,tilt=fall*1.35,lift=fall*.4;
- const R=(x,y,zz)=>{const q=rot([x*s,y*s,zz*s],0,0,tilt);return[q[0],gy+lift+q[1],z+q[2]];};
- const bx=(x,y,zz,sx,sy,sz,col,rz=0,rx=0)=>{const c=R(x,y,zz);box(c[0],c[1],c[2],sx*s,sy*s,sz*s,col,rz+tilt,rx);};
- /* Beine + Füße mit Krallen */
- for(const sd of[-1,1]){bx(sd*.55,.75,0,.42,1.5,.5,C.raptor2,sd*.12);
-  bx(sd*.62,.12,.35,.5,.24,1.0,C.raptor);
-  for(let i=-1;i<=1;i++)bx(sd*.62+i*.16,.1,.95,.11,.12,.4,C.claw);}
- /* Körper, Bauch, Schwanz */
- bx(0,1.95,-.1,1.7,1.9,1.15,C.raptor,.06);
- bx(0,1.8,.42,1.15,1.5,.35,C.belly,.06);
- bx(0,1.55,-1.5,.55,.55,2.2,C.raptor2,0,.5);
- bx(0,1.15,-2.9,.3,.3,1.4,C.raptor2,0,.35);
- /* Rückenstacheln */
- for(let i=0;i<5;i++)bx(0,3.0-i*.16,.25-i*.42,.16,.55-i*.05,.3,C.raptor2,-.3);
- /* Arme: Angriffspose hebt die Kralle */
- const raise=attackPose?-.9:Math.sin(G.time*3.2)*.15;
- for(const sd of[-1,1]){bx(sd*1.05,2.15,.35,.34,1.15,.34,C.raptor,sd*(.5+(sd>0?raise:0)));
-  for(let i=-1;i<=1;i++)bx(sd*1.45+i*.13,1.62+(sd>0?-raise*.7:0),.55,.1,.42,.1,C.claw,sd*.3);}
- /* Kopf: Schnauze, Kiefer, Zähne, Augen */
- bx(0,3.35,.25,1.25,1.0,1.15,C.raptor);
- bx(0,3.12,.95,.95,.5,.85,C.raptor);
- bx(0,2.78,.9,.85,.22,.8,C.raptor2,attackPose?.18:.04);
- for(let i=-2;i<=2;i++){bx(i*.18,2.92,1.28,.09,.26,.09,C.claw);
-  bx(i*.18,2.86,1.28,.08,.18,.08,C.claw,Math.PI);}
- for(const sd of[-1,1]){const e=R(sd*.38,3.62,.86);disc(e[0],e[1],e[2],.13*s,C.black,10);
-  const w=R(sd*.38,3.68,.9);disc(w[0],w[1],w[2],.045*s,hex("#ffffff"),8);
-  bx(sd*.4,3.85,.7,.42,.12,.3,C.raptor2,sd*-.35);}}
+
+/* Gegner-Modell je Art; pose = Angriffspose während der Warnung */
+function drawEnemy(z,fall,pose){
+ const e=enemy(),s=e.scale,B=hex(e.body),B2=hex(e.body2),BEL=hex(e.belly),ACC=hex(e.accent);
+ const hover=(e.kind==="flyer"||e.kind==="insect")?1.45+Math.sin(G.time*4)*.14:0;
+ const tilt=fall*1.35,lift=fall*.4,bob=Math.sin(G.time*3.2)*.05;
+ const R=(x,y,zz)=>{const q=rot([x*s,(y+bob)*s,zz*s],0,0,tilt);return[q[0],hover+lift+q[1],z+q[2]];};
+ const bx=(x,y,zz,sx,sy,sz,col,rz=0,rx=0,ry=0)=>{const c=R(x,y,zz);box(c[0],c[1],c[2],sx*s,sy*s,sz*s,col,rz+tilt,rx,ry);};
+ const triR=(a,b,c,col)=>tri(R(...a),R(...b),R(...c),col);
+ const discR=(x,y,zz,r,col)=>{const c=R(x,y,zz);disc(c[0],c[1],c[2],r*s,col,14);};
+ const eyes=(y,zz,dx=.38,r=.13)=>{for(const sd of[-1,1]){discR(sd*dx,y,zz,r,C.black);
+   discR(sd*dx,y+.06,zz+.04,r*.36,hex("#ffffff"));bx(sd*dx,y+.24,zz-.08,.42,.12,.3,B2,sd*-.35);}};
+ const teeth=(y,zz,w=.18,n=2,long=.26)=>{for(let i=-n;i<=n;i++){bx(i*w,y,zz,.09,long,.09,C.claw);
+   bx(i*w,y-.1,zz,.08,long*.65,.08,C.claw,Math.PI);}};
+ const wings=(col,span=2.6,y=2.5)=>{const flap=Math.sin(G.time*7)*.35+(pose?.45:0);
+  for(const sd of[-1,1]){triR([sd*.4,y,-.2],[sd*span,y+.75+flap,-.5],[sd*(span-.5),y-.75+flap*.5,-.4],col);
+   triR([sd*.4,y-.25,-.2],[sd*(span-.5),y-.75+flap*.5,-.4],[sd*1.1,y-1.05,-.3],col);}};
+ if(e.kind==="biped"||e.kind==="boss"){
+  for(const sd of[-1,1]){bx(sd*.55,.75,0,.42,1.5,.5,B2,sd*.12);bx(sd*.62,.12,.35,.5,.24,1.0,B);
+   for(let i=-1;i<=1;i++)bx(sd*.62+i*.16,.1,.95,.11,.12,.4,C.claw);}
+  bx(0,1.95,-.1,1.7,1.9,1.15,B,.06);bx(0,1.8,.42,1.15,1.5,.35,BEL,.06);
+  bx(0,1.55,-1.5,.55,.55,2.2,B2,0,.5);bx(0,1.15,-2.9,.3,.3,1.4,B2,0,.35);
+  for(let i=0;i<5;i++)bx(0,3.0-i*.16,.25-i*.42,.16,.55-i*.05,.3,e.boss?ACC:B2,-.3);
+  const raise=pose?-.9:Math.sin(G.time*3.2)*.15,armL=e.feat.includes("tinyarms")?.55:1.15;
+  for(const sd of[-1,1]){bx(sd*1.05,2.15,.35,.34,armL,.34,B,sd*(.5+(sd>0?raise:0)));
+   for(let i=-1;i<=1;i++)bx(sd*1.45+i*.13,2.15-armL/2+(sd>0?-raise*.7:0),.55,.1,.42,.1,C.claw,sd*.3);}
+  const hs=e.feat.includes("bighead")?1.32:1,hy=3.35+(pose?-.14:0);
+  bx(0,hy,.25,1.25*hs,1.0*hs,1.15,B);bx(0,hy-.23,.95,.95*hs,.5,.85,B);
+  bx(0,hy-.57,.9,.85*hs,.22,.8,B2,pose?.18:.04);teeth(hy-.43,1.28,.18*hs,2,.3);
+  eyes(hy+.27,.86,.38*hs,.13);
+  if(e.kind==="boss"){wings(B2,2.9,2.7);
+   for(const sd of[-1,1]){const c=R(sd*.72,4.05,.1);pyramid(c[0],c[1],c[2],.22*s,.95*s,C.claw,sd*.55+tilt);}
+   /* Lava-Adern auf Körper und Kopf */
+   bx(-.35,2.25,.62,.13,.85,.08,ACC,.35);bx(.42,1.65,.62,.13,.7,.08,ACC,-.3);
+   bx(.2,3.62,.86,.11,.5,.08,ACC,.5);discR(0,2.0,.63,.17,ACC);discR(-.5,1.25,.6,.11,C.lava);discR(.55,2.55,.6,.1,C.lava);}
+ }else if(e.kind==="quad"){
+  for(const sx of[-1,1])for(const sz of[-1,1]){bx(sx*.68,.65,sz*.62-.25,.4,1.3,.42,B2,sx*.06);
+   bx(sx*.7,.1,sz*.62-.05,.48,.2,.62,B);}
+  bx(0,1.95,-.35,1.95,1.65,2.1,B);bx(0,1.55,.62,1.35,1.05,.35,BEL);
+  bx(0,2.05,-1.75,.4,.4,1.1,B2,0,.45); /* Schwanz */
+  const hy=2.45+(pose?-.22:0);
+  if(e.feat.includes("frill")){discR(0,hy+.25,.42,1.08,ACC);discR(0,hy+.25,.46,.86,B2);}
+  bx(0,hy,.78,1.05,.95,.95,B);bx(0,hy-.3,1.3,.72,.45,.55,B2);
+  eyes(hy+.28,1.28,.34,.12);
+  if(e.feat.includes("horns")){for(const sd of[-1,1]){const c=R(sd*.62,hy+.72,.85);
+     pyramid(c[0],c[1],c[2],.16*s,.8*s,C.claw,sd*.7+tilt);}
+   const c=R(0,hy+.05,1.55);pyramid(c[0],c[1],c[2],.15*s,.65*s,C.claw,tilt-.5);}
+  if(e.feat.includes("plates")){for(let i=0;i<5;i++)bx((i%2?1:-1)*.34,3.0-i*.1,.35-i*.5,.15,.9-i*.07,.55,ACC,(i%2?1:-1)*.3);
+   bx(1.25,1.75,-1.55,.35,.35,1.5,B2,.5,.3);
+   for(let i=0;i<3;i++)bx(1.75,1.6+i*.22,-2.05,.12,.55,.12,C.claw,.7);}
+  if(e.feat.includes("saber")){for(const sd of[-1,1]){bx(sd*.42,hy+.62,.75,.3,.42,.12,B2,sd*.3);
+     bx(sd*.26,hy-.72,1.42,.13,.85,.13,C.claw);discR(sd*.68,.32,.72,.3,B);}
+   for(let i=0;i<4;i++){bx(-.99,2.3-i*.32,-.9+i*.42,.06,.5,.16,B2,.5);bx(.99,2.3-i*.32,-.9+i*.42,.06,.5,.16,B2,-.5);}
+   teeth(hy-.5,1.5,.16,1,.2);}
+  if(e.feat.includes("armor")){for(let ix=-1;ix<=1;ix++)for(let iy=0;iy<3;iy++)
+     bx(ix*.58,2.55-iy*.5,.72,.5,.42,.18,iy%2?B2:ACC,ix*.12);
+   bx(1.35,1.6,-1.6,.34,.34,1.6,B2,.55,.25);discR(1.95,1.35,-2.1,.42,ACC);
+   for(const sd of[-1,1])bx(sd*.58,hy+.55,.7,.16,.5,.16,C.claw,sd*.4);}
+  if(e.feat.includes("trunk")){for(const sd of[-1,1]){discR(sd*.78,hy+.15,.62,.5,B2);
+     bx(sd*.42,hy-.75,1.35,.16,1.0,.16,ACC,sd*.55);bx(sd*.72,hy-.32,1.42,.15,.75,.15,ACC,sd*-.75);}
+   const c=R(0,hy-.85,1.35);cyl(c[0],c[1],c[2],.21*s,1.5*s,B2,9,tilt+(pose?.3:.08));
+   bx(0,hy+.68,.7,1.0,.35,.8,B2);}
+  if(!e.feat.includes("saber")&&!e.feat.includes("trunk"))teeth(hy-.52,1.5,.16,2,.22);
+ }else if(e.kind==="flyer"){
+  wings(B2,2.75,2.45);
+  bx(0,2.05,0,.85,1.35,1.15,B);bx(0,1.9,.5,.55,.95,.3,BEL);
+  bx(0,1.25,-.85,.3,.3,1.3,B2,0,.5);
+  for(const sd of[-1,1])bx(sd*.28,1.25,.25,.16,.65,.16,ACC,sd*.25);
+  const hy=3.05+(pose?-.2:0);
+  bx(0,hy,.3,.72,.72,.8,B);eyes(hy+.14,.72,.26,.11);
+  bx(0,hy+.52,-.25,.16,.85,.55,ACC,-.55); /* Kopfkamm */
+  bx(0,hy-.28,.95,.3,.28,1.25,ACC,0,.35); /* langer Schnabel */
+  const c=R(0,hy-.62,1.5);pyramid(c[0],c[1],c[2],.15*s,.55*s,ACC,Math.PI+tilt);
+ }else if(e.kind==="insect"){
+  for(const sd of[-1,1]){triR([sd*.3,2.75,-.2],[sd*2.7,3.55,-.55],[sd*2.25,2.45,-.45],ACC);
+   triR([sd*.3,2.4,-.2],[sd*2.3,2.2,-.5],[sd*1.7,1.55,-.4],ACC);
+   for(let i=0;i<3;i++)bx(sd*.75,1.75-i*.32,.25-i*.3,.13,1.25,.13,B2,sd*(.75-i*.18));}
+  bx(0,2.35,0,.72,1.05,.95,B);bx(0,1.35,-.55,.42,1.5,.5,B2,0,.45);
+  for(let i=0;i<3;i++)bx(0,1.75-i*.42,-.35-i*.22,.5-i*.06,.16,.55,ACC,0,.45);
+  const hy=3.2+(pose?-.18:0);
+  bx(0,hy,.25,.78,.68,.7,B);
+  for(const sd of[-1,1]){discR(sd*.3,hy+.12,.62,.24,hex("#173a4a"));discR(sd*.3,hy+.2,.66,.08,hex("#ffffff"));
+   bx(sd*.22,hy+.55,.4,.07,.6,.07,B2,sd*.45);}
+  teeth(hy-.32,.62,.13,1,.2);
+ }}
+
+/* Angriffs-Optik je Art; die Schnittlinie bleibt immer rot und exakt lesbar */
+const ASTYLE={claw:["#f5f0dc",.13],horn:["#f7ead0",.16],spike:["#f7ead0",.15],wing:["#cdbcf0",.3],
+ beak:["#f0a03c",.15],bite:["#ffffff",.1],paw:["#b56f2a",.26],tail:["#6e9a52",.22],
+ club:["#5a4a34",.25],ram:["#9aa7ba",.28],tusk:["#f7ead0",.15],trunk:["#7a5c42",.23],
+ stomp:["#8a6a4a",.3],leg:["#2c7a92",.13],roar:["#ffd23f",.2],lava:["#ff6b35",.26]};
+function lineQuad(cx,cy,z,nx,ny,w,L,col){const tx=-ny,ty=nx;
+ quad([cx-tx*L-nx*w,cy-ty*L-ny*w,z],[cx+tx*L-nx*w,cy+ty*L-ny*w,z],
+      [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],col);}
+function drawAttack(){
+ if(!G.attack)return;const a=G.attack,[colHex,width]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
+ const offs=[a.off,...(a.double!==undefined?[a.double]:[])];
+ for(const off of offs){
+  const nx=Math.cos(a.ang),ny=Math.sin(a.ang),tx=-ny,ty=nx,cx=nx*off,cy=ny*off;
+  if(a.phase==="warn"){
+   if(Math.sin(G.time*18)>-0.2){
+    lineQuad(cx,cy,-.62,nx,ny,width*.55,1.95,col);       /* Art-Farbe als Band */
+    lineQuad(cx,cy,-.6,nx,ny,.075,1.95,C.warn);                   /* exakte rote Schnittlinie */
+    box(cx,Math.max(.25,cy),-.6,.24,.24,.1,C.warn,.78);}}
+  else{
+   const z=a.z,L=3.4;
+   if(a.type==="bite"){for(const d of[-.22,.22])lineQuad(cx+nx*d,cy+ny*d,z,nx,ny,width,L,col);}
+   else lineQuad(cx,cy,z,nx,ny,width,L,col);
+   lineQuad(cx,cy,z+.05,nx,ny,.07,L,C.red);
+   if(["spike","horn","beak","tusk"].includes(a.type))
+    for(let t=-2.4;t<=2.4;t+=.8)tri([cx+tx*t-nx*.16,cy+ty*t-ny*.16,z+.06],
+      [cx+tx*t+nx*.16,cy+ty*t+ny*.16,z+.06],[cx+tx*(t+.55),cy+ty*(t+.55),z+.06],col);
+   if(a.type==="lava")for(let t=-2.6;t<=2.6;t+=.65)disc(cx+tx*t,cy+ty*t,z+.07,.17,C.lava,10);
+   if(a.type==="roar")for(let t=-2.2;t<=2.2;t+=1.1)disc(cx+tx*t,cy+ty*t,z+.07,.3,col,14);
+   if(a.type==="paw"||a.type==="stomp")for(let i=-1;i<=1;i++)
+    disc(cx+tx*i*.42+nx*.3,cy+ty*i*.42+ny*.3,z+.07,.16,col,10);}}}
 function drawWorld(){
- verts=[];
- const ez=enemyZ(),prog=G.dist;
- /* Himmel als große Fläche + Sonne + Vulkan + Berge */
- quad([-60,-2,-90],[60,-2,-90],[60,45,-90],[-60,45,-90],C.sky);
+ verts=[];const e=enemy(),ez=enemyZ(),prog=G.dist/G.total*100;
+ quad([-60,-2,-90],[60,-2,-90],[60,45,-90],[-60,45,-90],hex(e.sky));
  disc(-16,13,-88,3.4,hex("#fff3b0"),20);
- pyramid(20,0,-80,17,20,C.volcano);pyramid(20,15.5,-80,4.5,4.5,C.lava);
+ pyramid(20,0,-80,17,e.boss?24:20,C.volcano);pyramid(20,e.boss?19:15.5,-80,4.5,4.5,C.lava);
+ if(e.boss){pyramid(20,10,-79,2.2,9,C.lava);} /* Lava-Strom am Vulkan */
  pyramid(-26,0,-78,13,13,hex("#5b7a52"));pyramid(34,0,-72,10,9,hex("#5b7a52"));
- /* Boden */
- quad([-40,0,12],[40,0,12],[40,0,-90],[-40,0,-90],C.grass);
- /* Endlicher Steinweg: Platten bis zum Gegner, Ende sichtbar */
+ quad([-40,0,12],[40,0,12],[40,0,-90],[-40,0,-90],hex(e.ground));
  const slabLen=3,off=(prog*.55)%slabLen;
  for(let i=0;i<22;i++){const z=6-i*slabLen+off;if(z<ez-2)continue;
   box(0,-.05,z,PATH_HALF*2+.5,.2,slabLen-.18,i%2?C.stone:C.stone2);}
- /* Wegränder */
  box(-PATH_HALF-.35,.12,-20,.35,.35,58,C.rock);box(PATH_HALF+.35,.12,-20,.35,.35,58,C.rock);
- /* Ziel-Plattform + Höhle hinter dem Gegner */
  cyl(0,.02,ez,3.6,.22,C.stone2,18);
  pyramid(0,0,ez-7,7.5,8.5,C.rock);pyramid(-5.5,0,ez-6,4,5,C.stone2);pyramid(5.5,0,ez-6,4,5.5,C.stone2);
  disc(0,2.4,ez-4.6,2.3,C.black,18);
- /* Bäume, Felsen, Knochen ziehen vorbei */
  for(let i=0;i<16;i++){const seed=i*37.7;
   let z=8-((i*7.3+prog*.55)%105);if(z<ez-4)z=ez-4-((i*13)%20);
   for(const sd of[-1,1]){const x=sd*(4.6+((seed*sd)%3+3)%3);
@@ -303,33 +530,20 @@ function drawWorld(){
     pyramid(x,3.4,z,1.05,2.0,i%2?C.leaf2:C.leaf);}}}
  for(let i=0;i<5;i++){const z=4-((i*19+prog*.55)%80);if(z<ez)continue;
   box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,.8);box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,-.8);}
- /* Gegner groß am Wegende */
+ if(e.boss)for(let i=0;i<6;i++){const z=2-((i*11+prog*.55)%70);if(z<ez-1)continue;
+  flatDisc((i%2?1:-1)*3.6,.04,z,1.05,C.lava,14);flatDisc((i%2?1:-1)*3.6,.06,z,.6,hex("#ffb03a"),12);}
  const fall=G.state==="takedown"?Math.min(1,G.takedownT*1.6):0;
- drawRaptor(ez,1.32,fall,!!(G.attack&&G.attack.phase==="warn"));
- /* Warnlinie + Krallen-Schlag */
- if(G.attack){const a=G.attack;
-  for(const off of[a.off,...(a.double!==undefined?[a.double]:[])]){
-   const nx=Math.cos(a.ang),ny=Math.sin(a.ang),tx=-ny,ty=nx;
-   const cx=nx*off,cy=ny*off;
-   if(a.phase==="warn"){const blink=Math.sin(G.time*18)>-0.2;
-    if(blink){const w=.09,L=2.3;
-     quad([cx-tx*L-nx*w,cy-ty*L-ny*w,-.6],[cx+tx*L-nx*w,cy+ty*L-ny*w,-.6],
-          [cx+tx*L+nx*w,cy+ty*L+ny*w,-.6],[cx-tx*L+nx*w,cy-ty*L+ny*w,-.6],C.warn);
-     box(cx,Math.max(.25,cy),-.6,.34,.34,.1,C.warn,.78);}}
-   else{const z=a.z,L=3.4,w=.16;
-    quad([cx-tx*L-nx*w,cy-ty*L-ny*w,z],[cx+tx*L-nx*w,cy+ty*L-ny*w,z],
-         [cx+tx*L+nx*w,cy+ty*L+ny*w,z],[cx-tx*L+nx*w,cy-ty*L+ny*w,z],C.claw);
-    quad([cx-tx*L-nx*w*.45,cy-ty*L-ny*w*.45,z+.05],[cx+tx*L-nx*w*.45,cy+ty*L-ny*w*.45,z+.05],
-         [cx+tx*L+nx*w*.45,cy+ty*L+ny*w*.45,z+.05],[cx-tx*L+nx*w*.45,cy-ty*L+ny*w*.45,z+.05],C.red);}}}
+ drawEnemy(ez,fall,!!(G.attack&&G.attack.phase==="warn"));
+ drawAttack();
  drawMallow();
- /* Rendern */
  const asp=canvas.width/canvas.height;
  const shakeX=G.shake>0?(Math.random()-.5)*G.shake*.5:0,shakeY=G.shake>0?(Math.random()-.5)*G.shake*.4:0;
- const camZ=G.state==="takedown"?8.6:7.6,camY=G.state==="takedown"?3.4:3.1;
+ const camZ=G.state==="takedown"?9.8:7.6,camY=G.state==="takedown"?3.9:3.1;
  const m=matMul(matPersp(1.05,asp,.1,140),
    matLook([G.px*.35+shakeX,camY+shakeY,camZ],[G.px*.25,1.25,-9],[0,1,0]));
  gl.viewport(0,0,canvas.width,canvas.height);
- gl.clearColor(.53,.77,.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const sky=hex(e.sky);gl.clearColor(sky[0],sky[1],sky[2],1);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.enable(gl.DEPTH_TEST);
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
@@ -340,9 +554,12 @@ function drawWorld(){
  gl.drawArrays(gl.TRIANGLES,0,verts.length/6);}
 
 /* ---------- Ablauf ---------- */
-function startAttack(){const p=PATTERN[G.attackIdx%PATTERN.length];G.attackIdx++;
- G.attack={...p,phase:"warn",t:0,z:enemyZ()+1.5};
- $("warn").textContent="⚠ "+p.name;$("warn").style.opacity=1;sWarn();}
+function startAttack(){const list=attackList(),[gi,type,name]=list[G.attackIdx%list.length];G.attackIdx++;
+ const g=GEO[gi],f=attackFactor(g.double!==undefined);
+ G.attack={ang:g.ang,off:g.off*f,double:g.double!==undefined?g.double*f:undefined,
+  type,name,phase:"warn",t:0,z:enemyZ()+1.5};
+ $("warn").textContent="⚠ "+name;$("warn").style.opacity=1;sWarn();
+ if(type==="roar"||type==="lava")sRoar();}
 function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin=9;
  for(const off of[a.off,...(a.double!==undefined?[a.double]:[])]){
   const r=applyCut(a.ang,off);
@@ -350,55 +567,78 @@ function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin
  G.attack=null;$("warn").style.opacity=0;
  if(anyHit){G.combo=0;G.shake=1;G.hurt=.45;sCut();G.vib(90);
   const m=massPct();popup(coreHit?"KERN GETROFFEN!":"Abgeschnitten! "+m+" % übrig","#ff8fb5");
-  diag("Schnitt Masse "+m+" % Kern "+coreHit);
-  if(coreHit||m<25)return lose(coreHit?"Der Raptor hat deinen rosa Kern durchtrennt.":"Nur noch "+m+" % von dir übrig — zu wenig zum Weiterlaufen.");}
+  diag("Schnitt Gegner "+(G.enemyIdx+1)+" Masse "+m+" % Kern "+coreHit);
+  if(coreHit||m<25)return lose(coreHit?"Dein rosa Kern wurde durchtrennt.":
+   "Nur noch "+m+" % von dir übrig — zu wenig zum Weiterlaufen.");}
  else{G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
   const mult=1+Math.floor(G.combo/3);let pts=10*mult;
   if(nearMin<.38){pts+=25*mult;popup("Knapp! +"+pts);sNear();G.vib(25);}
   else if(G.combo%3===0)popup("Combo ×"+mult+"!");
   G.score+=pts;}
  updateHud();}
-function lose(reason){G.state="lose";sLose();G.vib(160);diag("Niederlage: "+reason);
+function lose(reason){G.state="lose";sLose();G.vib(160);diag("Niederlage Gegner "+(G.enemyIdx+1)+": "+reason);
  $("endTitle").textContent="Zerschnitten!";
  $("endStars").textContent="☆☆☆";
- $("endText").innerHTML=reason+"<br><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Geschafft: <b>"+Math.floor(G.dist)+" von 100 m</b>";
- $("againBtn").textContent="↻ Nochmal versuchen";
+ $("endText").innerHTML=reason+"<br><br>Gegner: <b>"+enemy().name+"</b> · Geschafft: <b>"+
+  Math.floor(G.dist)+" von "+G.total+" m</b><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+
+  "</b><br>Keine Coins — Coins gibt es nur für einen Sieg.";
+ $("againBtn").textContent="↻ Nochmal versuchen";$("nextBtn").hidden=true;
  setTimeout(()=>{if(G.state==="lose")$("endCard").hidden=false;},900);updateHud();}
-function win(){G.state="end";const m=massPct();
+function win(){G.state="end";const e=enemy(),m=massPct();
  const stars=m>=90?3:m>=60?2:1;G.score+=100+(m===100?250:0);
- $("endTitle").textContent="BESIEGT!";
- $("endStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
- $("endText").innerHTML="Der Raptor liegt! Mallow hat den Takedown geschafft.<br><br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Mallow übrig: <b>"+m+" %</b>";
+ const first=SAVE.stars[G.enemyIdx]===0;
+ const earned=first?e.reward:Math.max(5,Math.round(e.reward*.2));
+ SAVE.coins+=earned;SAVE.stars[G.enemyIdx]=Math.max(SAVE.stars[G.enemyIdx],stars);
+ SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(10,G.enemyIdx+2));
+ if(e.boss)SAVE.worldDone=true;
+ persist();
+ $("endTitle").textContent=e.boss?"🏆 WELT 1 GESCHAFFT!":"BESIEGT!";
+ $("endStars").textContent=starStr(stars);
+ $("endText").innerHTML=(e.boss?
+   "Der Vulkan-Titan liegt! <b>Welt 1 Urzeit ist abgeschlossen.</b>":
+   enemy().name+" liegt! Mallow hat den Takedown geschafft.")+
+  "<br><br>🪙 <b>+"+earned+" Coins</b>"+(first?"":" (Wiederholung)")+" · Gesamt: <b>"+SAVE.coins+" Coins</b>"+
+  "<br>Punkte: <b>"+G.score+"</b> · Beste Combo: <b>"+G.bestCombo+"</b><br>Mallow übrig: <b>"+m+" %</b>";
  $("againBtn").textContent="↻ Nochmal spielen";
- $("endCard").hidden=false;sWin();G.vib([60,40,120]);diag("Sieg Sterne "+stars+" Masse "+m);updateHud();}
+ $("nextBtn").hidden=!(G.enemyIdx<9);
+ if(G.enemyIdx<9)$("nextBtn").textContent="▶ Nächster Gegner: "+ENEMIES[G.enemyIdx+1].name;
+ $("endCard").hidden=false;sWin();G.vib([60,40,120]);
+ diag("Sieg Gegner "+(G.enemyIdx+1)+" Sterne "+stars+" Coins +"+earned+" Masse "+m);updateHud();}
 function step(dt){G.time+=dt;
  G.shake=Math.max(0,G.shake-dt*3);G.hurt=Math.max(0,G.hurt-dt);
  for(const pc of pieces){pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.z+=pc.vz*dt;pc.vy-=9*dt;pc.rot+=pc.vr*dt;}
  pieces=pieces.filter(pc=>pc.y>-3);
  if(G.state==="play"){
   G.px+=(G.tx-G.px)*Math.min(1,dt*14);
-  G.dist+=dt*3.1; /* rund 32 Sekunden bis zum Gegner */
-  if(G.dist>=TOTAL){G.state="takedown";G.takedownT=0;G.attack=null;$("warn").style.opacity=0;popup("TAKEDOWN!");sSlash();}
-  else if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
-  else{const a=G.attack;a.t+=dt;
-   if(a.phase==="warn"&&a.t>=.95){a.phase="slash";a.t=0;sSlash();}
-   else if(a.phase==="slash"){a.z+=dt*26;if(a.z>=0)resolveAttack();
-    if(G.state==="play"&&!G.attack)G.nextAttack=Math.max(1.15,1.9-G.dist*.006);}}
+  G.dist+=dt*(G.total/enemy().dur);
+  if(G.dist>=G.total){G.state="takedown";G.takedownT=0;G.attack=null;$("warn").style.opacity=0;
+   popup("TAKEDOWN!");sSlash();}
+  else{
+   if(enemy().boss&&!G.attack){const ph=G.dist/G.total<.34?1:G.dist/G.total<.67?2:3;
+    if(ph>G.phase){G.phase=ph;G.attackIdx=0;G.shake=.8;sRoar();G.vib(120);
+     popup(ph===2?"Phase 2: Lava-Angriffe!":"Phase 3: Alles zugleich!","#ff8a5c");
+     diag("Boss-Phase "+ph);}}
+   if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
+   else{const a=G.attack;a.t+=dt;
+    if(a.phase==="warn"&&a.t>=warnTime()){a.phase="slash";a.t=0;sSlash();}
+    else if(a.phase==="slash"){a.z+=dt*26;if(a.z>=0)resolveAttack();
+     if(G.state==="play"&&!G.attack)
+      G.nextAttack=Math.max(.95,1.9-(G.dist/G.total)*.7-G.enemyIdx*.04);}}}
   updateHud();}
  else if(G.state==="takedown"){G.takedownT+=dt;
   G.px+=(0-G.px)*Math.min(1,dt*5);
   if(G.takedownT>.55&&!G.tdHit){G.tdHit=true;G.shake=1.2;sCut();G.vib(120);popup("BESIEGT!");}
-  if(G.takedownT>1.9){G.tdHit=false;win();}}}
+  if(G.takedownT>1.9)win();}}
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);
  let dt=Math.min(.05,(now-last)/1000);last=now;
  if(!G.freeze&&(G.state==="play"||G.state==="takedown"||G.state==="lose"))step(dt);
- else G.time+=dt;
+ else if(!G.freeze)G.time+=dt;
  drawWorld();}
 function resize(){const d=Math.min(2,window.devicePixelRatio||1);
  canvas.width=innerWidth*d;canvas.height=innerHeight*d;}
 addEventListener("resize",resize);resize();
-/* Steuerung: relativ ziehen, Finger verdeckt Mallow nicht */
+/* Steuerung: nur links/rechts relativ ziehen, Finger verdeckt Mallow nicht */
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,tx:G.tx};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{if(!drag)return;
@@ -406,31 +646,53 @@ canvas.addEventListener("pointermove",e=>{if(!drag)return;
 for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>drag=null);
 addEventListener("keydown",e=>{if(e.key==="ArrowLeft")G.tx=Math.max(-PATH_HALF+.55,G.tx-.5);
  if(e.key==="ArrowRight")G.tx=Math.min(PATH_HALF-.55,G.tx+.5);});
-function play(){resetGame();$("startCard").hidden=true;G.state="play";beep(660,.12,"triangle",.1);}
-$("playBtn").onclick=play;
-$("againBtn").onclick=play;
-$("restartBtn").onclick=()=>{if(G.state!=="start")play();};
-$("pauseRestartBtn").onclick=play;
-$("pauseBtn").onclick=()=>{if(G.state==="play"){G.state="pause";$("pauseCard").hidden=false;}};
+function play(idx){if(idx!==undefined){G.enemyIdx=idx;G.selected=idx;}
+ resetGame();$("startCard").hidden=true;G.state="play";updateHud();beep(660,.12,"triangle",.1);}
+$("playBtn").onclick=()=>play(G.selected);
+$("againBtn").onclick=()=>play(G.enemyIdx);
+$("nextBtn").onclick=()=>{if(G.enemyIdx<9)play(G.enemyIdx+1);};
+$("selectBtn").onclick=()=>{G.selected=G.state==="end"&&G.enemyIdx<9?G.enemyIdx+1:G.enemyIdx;showSelect();};
+$("restartBtn").onclick=()=>{if(G.state!=="start")play(G.enemyIdx);};
+$("pauseRestartBtn").onclick=()=>play(G.enemyIdx);
+$("pauseSelectBtn").onclick=()=>{G.selected=G.enemyIdx;showSelect();};
+$("pauseBtn").onclick=()=>{if(G.state==="play"){G.state="pause";$("pauseCard").hidden=false;diag("Pause");}};
 $("resumeBtn").onclick=()=>{if(G.state==="pause"){G.state="play";$("pauseCard").hidden=true;last=performance.now();}};
-function soundLabel(){$("soundBtn").textContent=G.sound?"🔊 Ton an":"🔇 Ton aus";}
-$("soundBtn").onclick=()=>{G.sound=!G.sound;localStorage.setItem("dgs-sound",G.sound?"1":"0");soundLabel();if(G.sound)beep(660,.1);};
-soundLabel();
-$("supportBtn").onclick=()=>{let log="";try{log=JSON.parse(localStorage.getItem("dgs-diag")||"[]").join("\n");}catch(e){}
- const body=encodeURIComponent("Hallo,\n\nich habe einen Fehler in Don't Get Sliced! gefunden:\n\n[Bitte kurz beschreiben]\n\nVersion: "+VERSION+"\nGerät: "+navigator.userAgent.slice(0,120)+"\nDiagnose (nur lokal gespeichert):\n"+log.slice(-1200));
- location.href="mailto:appforge.studio.eu@gmail.com?subject="+encodeURIComponent("Fehlerbericht Don't Get Sliced!")+"&body="+body;};
+function soundLabel(){const t=G.sound?"🔊 Ton an":"🔇 Ton aus";
+ $("soundBtn").textContent=t;$("pauseSoundBtn").textContent=t;}
+function toggleSound(){G.sound=!G.sound;localStorage.setItem("dgs-sound",G.sound?"1":"0");soundLabel();if(G.sound)beep(660,.1);}
+$("soundBtn").onclick=toggleSound;$("pauseSoundBtn").onclick=toggleSound;soundLabel();
+function support(){let log="";try{log=JSON.parse(localStorage.getItem("dgs-diag")||"[]").join("\n");}catch(e){}
+ const body=encodeURIComponent("Hallo,\n\nich habe einen Fehler in Don't Get Sliced! gefunden:\n\n[Bitte kurz beschreiben]\n\nVersion: "+VERSION+
+  "\nGegner: "+(G.enemyIdx+1)+" "+enemy().name+"\nGerät: "+navigator.userAgent.slice(0,120)+
+  "\nDiagnose (nur lokal gespeichert):\n"+log.slice(-1200));
+ location.href="mailto:appforge.studio.eu@gmail.com?subject="+encodeURIComponent("Fehlerbericht Don't Get Sliced!")+"&body="+body;}
+$("supportBtn").onclick=support;$("pauseSupportBtn").onclick=support;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.state==="play"){
  G.state="pause";$("pauseCard").hidden=false;diag("Pause durch App-Wechsel");}});
-updateHud();
-/* Demo-Zustände für Screenshots: ?demo=start|play|warn|hit|takedown */
-const demo=new URLSearchParams(location.search).get("demo");
-if(demo&&demo!=="start"){$("startCard").hidden=true;G.state="play";G.freeze=true;
- if(demo==="play"){G.dist=38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
- if(demo==="warn"){G.dist=55;G.px=.8;G.tx=.8;startAttack();}
- if(demo==="hit"){G.dist=62;G.px=.25;G.tx=.25;G.score=210;G.combo=0;
-  applyCut(.55,.95);pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
- if(demo==="takedown"){G.dist=100;G.state="takedown";G.takedownT=1.0;G.tdHit=true;}
- updateHud();}
+/* Start: nächster unbesiegter Gegner ist vorausgewählt */
+G.selected=SAVE.worldDone?9:SAVE.unlocked-1;G.enemyIdx=G.selected;
+resetGame();renderSelect();updateHud();
+/* Demo-Zustände für Screenshots: ?demo=select|play|warn|hit|takedown|boss[&enemy=1..10] */
+if(DEMO){
+ const en=parseInt(PARAMS.get("enemy")||"0",10);
+ if(en>=1&&en<=10){G.selected=en-1;G.enemyIdx=en-1;}
+ if(DEMO==="boss"&&!en){G.selected=9;G.enemyIdx=9;}
+ resetGame();renderSelect();
+ if(DEMO==="win"||DEMO==="lose"||DEMO==="pause"){$("startCard").hidden=true;G.freeze=true;G.dist=G.total;
+  if(DEMO==="win"){G.score=420;G.bestCombo=9;win();}
+  if(DEMO==="lose"){G.dist=G.total*.6;lose("Dein rosa Kern wurde durchtrennt.");$("endCard").hidden=false;}
+  if(DEMO==="pause"){G.state="pause";$("pauseCard").hidden=false;}
+  updateHud();}
+ else if(DEMO!=="select"){$("startCard").hidden=true;G.state="play";G.freeze=true;
+  if(DEMO==="play"){G.dist=G.total*.38;G.px=-.7;G.tx=-.7;G.score=120;G.combo=4;}
+  if(DEMO==="boss"){G.dist=G.total*.55;G.phase=2;G.px=.6;G.tx=.6;G.score=640;G.combo=7;}
+  if(DEMO==="warn"){G.dist=G.total*.55;if(enemy().boss)G.phase=2;G.px=.9;G.tx=.9;G.time=0;
+   G.attackIdx=enemy().boss?0:0;startAttack();}
+  if(DEMO==="hit"){G.dist=G.total*.62;G.px=.25;G.tx=.25;G.score=210;
+   applyCut(.55,.95);if(pieces[0]){pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;}
+   G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
+  if(DEMO==="takedown"){G.dist=G.total;G.state="takedown";G.takedownT=1.0;G.tdHit=true;}
+  updateHud();}}
 requestAnimationFrame(loop);
 </script>
 </body>
