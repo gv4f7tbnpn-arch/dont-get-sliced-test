@@ -11,13 +11,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b8dc;font-family:In
 .hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;pointer-events:none;z-index:5}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pill{background:rgba(8,20,28,.58);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;backdrop-filter:blur(10px);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-#massPill{font-size:17px;color:#ffd7e6}
-#goal{text-align:center;font-size:15px;font-weight:950;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.45);margin-top:9px}
-#barWrap{height:7px;background:rgba(0,0,0,.38);border-radius:999px;margin:7px 34px 0;overflow:hidden}
+/* v12: Lebensanzeige groß und klar — breiter Balken, Prozent groß darin,
+   Farbe grün/gelb/rot, auf einen Blick lesbar statt kleiner Pill. */
+#massWrap{position:relative;height:32px;margin-top:9px;border-radius:999px;overflow:hidden;background:rgba(8,20,28,.62);border:2px solid rgba(255,255,255,.45);box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 2px 6px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+#mass{height:100%;width:100%;border-radius:999px;background:linear-gradient(180deg,#5ee887,#22b84e);transition:width .25s ease,background .25s ease}
+#massLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:19px;font-weight:1000;letter-spacing:.03em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.5)}
+#massWrap.low{animation:massPulse .7s ease-in-out infinite alternate}
+@keyframes massPulse{from{border-color:rgba(255,255,255,.45)}to{border-color:#ff4757;box-shadow:0 0 0 3px rgba(255,71,87,.45),0 8px 24px rgba(0,0,0,.28)}}
+#goal{text-align:center;font-size:15px;font-weight:950;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.45);margin-top:8px}
+#barWrap{height:7px;background:rgba(0,0,0,.38);border-radius:999px;margin:6px 34px 0;overflow:hidden}
 #bar{height:100%;width:0%;background:linear-gradient(90deg,#ffe45c,#ff7b39);border-radius:999px;transition:width .12s linear}
-#massWrap,#massLabel{display:none}
 #popup{position:fixed;left:24px;right:24px;top:27%;text-align:center;font-size:clamp(19px,5.6vw,27px);padding:0;overflow-wrap:break-word;font-weight:1000;letter-spacing:-.03em;color:#ffd23f;text-shadow:0 3px 0 rgba(122,59,0,.9),0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:6}
-.controls{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;flex-direction:column;gap:8px;z-index:7}
+.controls{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 132px);display:flex;flex-direction:column;gap:8px;z-index:7}
 button{font:inherit;font-weight:950;border:0;border-radius:999px;padding:15px 24px;font-size:18px;background:linear-gradient(180deg,#ffe45c,#ffb52e);color:#382300;box-shadow:0 6px 0 #c47b00,0 16px 34px rgba(0,0,0,.28);cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #c47b00}
 button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 22px rgba(0,0,0,.2);padding:0;width:44px;height:44px;font-size:18px;backdrop-filter:blur(10px)}
@@ -82,11 +87,10 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 <body>
 <canvas id="gl"></canvas>
 <div class="hud">
-  <div class="row"><div class="pill" id="massPill">100 %</div><div class="pill" id="score">0</div><div class="pill" id="currencies" title="Rhodium und Gold"><span class="rhIcon"></span> 0 · <span class="goldIcon"></span> 0</div></div><div class="pill" id="combo" style="display:none"></div>
+  <div class="row"><div class="pill" id="score">0</div><div class="pill" id="currencies" title="Rhodium und Gold"><span class="rhIcon"></span> 0 · <span class="goldIcon"></span> 0</div></div><div class="pill" id="combo" style="display:none"></div>
+  <div id="massWrap" role="meter" aria-label="Mallows Leben"><div id="mass"></div><div id="massLabel">❤ 100 %</div></div>
   <div id="goal">Erreiche den Gegner!</div>
   <div id="barWrap"><div id="bar"></div></div>
-  <div id="massWrap"><div id="mass"></div></div>
-  <div id="massLabel">Mallow: 100 % übrig</div>
 </div>
 <div id="popup"></div>
 <div id="tutorial"><span class="finger">👆</span><span class="tutText">◀ ziehen ▶</span></div>
@@ -156,7 +160,7 @@ button.small{background:rgba(8,20,28,.62);color:#fff;border:1px solid rgba(255,2
 const $=id=>document.getElementById(id);
 const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
 if(!gl){document.body.innerHTML="<p style='padding:30px;font-size:20px'>Dein Gerät unterstützt leider kein WebGL.</p>";throw new Error("kein WebGL");}
-const VERSION="Welt 1 Urzeit · v11 Linien-Angriffe";
+const VERSION="Welt 1 Urzeit · v12 Balance + Lebensbalken";
 const PARAMS=new URLSearchParams(location.search), DEMO=PARAMS.get("demo");
 function diag(msg){try{const k="dgs-diag";let a=JSON.parse(localStorage.getItem(k)||"[]");a.push(new Date().toISOString()+" "+msg);a=a.slice(-20);localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
 diag("Start "+VERSION+" "+navigator.userAgent.slice(0,80));
@@ -204,7 +208,12 @@ function disc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6.283
 function flatDisc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
  tri([cx,cy,cz],[cx+Math.cos(a2)*r,cy,cz+Math.sin(a2)*r],[cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r],col);}}
 
-/* ---------- Spielfigur: Polygon, exakt geschnitten (unveränderter Kern) ---------- */
+/* ---------- Spielfigur: Polygon, exakt geschnitten ----------
+   Wie beim Tofu: Treffer in der Mitte schneidet die Hälfte ab, Hälfte
+   Lebensenergie weg, Spiel läuft weiter. Ende erst bei 15 % Restmasse
+   oder weniger — kein Kern-Treffer = sofort tot. Restmasse = Lebensanzeige. */
+/*QA-CUT-START*/
+const LOSE_MASS=15;
 const PLAYER_Y=.78,PATH_HALF=2.95; /* v7: deutlich breiteres Spielfeld, mehr seitlicher Raum */
 const CAM={z:11.6,y:4.6,fov:1.08,tdZ:12.6,tdY:4.7}; /* Kamera hinter Mallow: hinter/leicht über Mallow, Mallow unten im Bild, Gegner vorne groß aber nicht bildfüllend, viel Raum links/rechts */
 function roundedRect(w,h,r,n=5){const pts=[],cs=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,90],[-w/2+r,-h/2+r,180],[w/2-r,-h/2+r,270]];
@@ -248,6 +257,7 @@ function applyCut(ang,offset){
  playerPoly=kept;
  return{hit:true,coreHit,lostArea:area(lost)};}
 
+/*QA-CUT-END*/
 /*QA-DATA-START*/
 /* Angriffs-Geometrien: Winkel + Versatz der Schnittlinie (+ zweite Linie bei Doppel-Angriffen).
    Jede Geometrie lässt rechnerisch eine sichere Spur auf dem Weg frei (QA: qa-check.mjs). */
@@ -373,13 +383,11 @@ const FINALE=[
    werden um sie herum gebaut und danach gegen Mallows echtes Polygon
    nachgerechnet (sichere Breite + erreichbarer Anteil). Passt es nicht,
    wird neu gewürfelt.
-   v11 (Constantin hat umentschieden): Linien-Angriffe wie beim Tofu sind
-   doch besser — mehrere Linien kreuz und quer, das hat den Hype ausgelöst.
-   Unsere Handschrift: dünne helle Schnittlinien in der Luft vom Gegner,
-   zeitaltergefärbt (Urzeit Knochenweiß, Boss Orange-Glut), Vorschau-Linie
-   kurz, dann Schnitt exakt auf der Linie. Keine Warnbanner, kein Boden.
-   Anti-Wackel: Linien decken Zonen ab, genau eine sichere Spur, die sich
-   verlagert — links/rechts wackeln oder stehen bleiben wird getroffen. */
+   v11/v12: Linien-Angriffe wie beim Tofu, aber ruhig und clean —
+   wenige kurze scharfe Schnittlinien statt langer Fäden, sichere Spur
+   klar lesbar, Balance-Kurve je Gegner (Level 1 leicht, Boss am
+   schwersten). Zeitaltergefärbt (Urzeit Knochenweiß, Boss Orange-Glut),
+   Vorschau kurz, dann Schnitt exakt auf der Linie. Keine Warnbanner. */
 /*QA-RANDOM-START*/
 const RND_PY=.78,RND_PX=2.4; /* Mallows Höhe und Bewegungsraum ±2,40 (breites Feld) */
 function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
@@ -401,66 +409,144 @@ function safeIntervals(lines){const out=[];let lo=null;
   if(lineSafeAt(lines,px)){if(lo===null)lo=px;}
   else if(lo!==null){out.push([lo,px-.01]);lo=null;}}
  if(lo!==null)out.push([lo,RND_PX]);return out;}
-/* Linien-Art je Gegner (v11): Abstand, Winkel und Muster passen zum Körper —
-   Raptor 3er-Kralle eng/diagonal, Triceratops breite Horn-Linien,
+/* Balance-Kurve v12 (Constantin, Screenshot v11): Level 1 deutlich leicht,
+   dann je Gegner spürbar schwerer, Bossfight klar am schwersten.
+   Je Gegner: Linienzahl, Warnzeit (Vorschau), Pause, Korridor (halbe
+   Breite um die sichere Spur), Winkel-Komplexität und Kreuz-Chance.
+   Zahlen stehen auch in qc.md und werden per Bot-Simulation geprüft. */
+const BALANCE=[
+ {lines:[1,2],warn:1.05,gap:.95,corridor:1.18,angle:.32,cross:0,   shift:[.55,1.25]}, /* 1 Raptor: leicht */
+ {lines:[2,2],warn:.98, gap:.85,corridor:1.10,angle:.42,cross:.08, shift:[.6,1.3]},   /* 2 Triceratops */
+ {lines:[2,3],warn:.92, gap:.78,corridor:1.04,angle:.48,cross:.14, shift:[.65,1.35]}, /* 3 Stegosaurus */
+ {lines:[3,3],warn:.88, gap:.72,corridor:.99, angle:.58,cross:.2,  shift:[.65,1.3]},  /* 4 Pteranodon */
+ {lines:[3,3],warn:.84, gap:.66,corridor:.95, angle:.62,cross:.26, shift:[.65,1.25]}, /* 5 Säbelzahntiger */
+ {lines:[3,4],warn:.80, gap:.60,corridor:.91, angle:.66,cross:.32, shift:[.6,1.15]},  /* 6 Ankylosaurus */
+ {lines:[4,4],warn:.76, gap:.55,corridor:.88, angle:.6, cross:.38, shift:[.6,1.1]},   /* 7 Mammut */
+ {lines:[4,4],warn:.72, gap:.50,corridor:.87, angle:.78,cross:.44, shift:[.55,1.0]},  /* 8 Riesenlibelle */
+ {lines:[4,5],warn:.68, gap:.45,corridor:.85, angle:.72,cross:.52, shift:[.55,.95]},  /* 9 Tyrannosaurus */
+ {lines:[4,5],warn:.66, gap:.42,corridor:.83, angle:.7, cross:.55, shift:[.55,.9]}];  /* 10 Boss Phase 1 */
+const BOSS_PHASES=[
+ {lines:[4,5],warn:.66,gap:.42,corridor:.83,angle:.7, cross:.55,shift:[.55,.9]},
+ {lines:[5,5],warn:.615,gap:.36,corridor:.81,angle:.8, cross:.68,shift:[.5,.85]},
+ {lines:[5,6],warn:.57,gap:.30,corridor:.79,angle:.9, cross:.8, shift:[.45,.75]}];
+/* Profil je Gegner/Phase; Finale-Kombo moderat: eine Linie mehr (gedeckelt),
+   Warnzeit nur leicht kürzer — Boss-Finale bleibt das Schwerste. */
+function profileFor(enemyIdx,phase,finale){
+ const base=enemyIdx===9?BOSS_PHASES[Math.max(0,Math.min(2,(phase||1)-1))]:BALANCE[enemyIdx];
+ if(!finale)return Object.assign({},base,{finale:false});
+ const cap=enemyIdx===9?6:5;
+ return Object.assign({},base,{finale:true,
+  lines:[Math.min(cap,base.lines[0]+1),Math.min(cap,base.lines[1]+1)],
+  warn:base.warn*(enemyIdx===9?.95:.9),gap:Math.max(.24,base.gap*.62),
+  corridor:Math.max(.81,base.corridor-.02),cross:Math.min(.9,base.cross+.18)});}
+/* Dynamische Angriffs-Wellen (v12, Constantin): Keine statisch stehenden
+   Linien mehr. Jede Welle entsteht beim Gegner und reist sichtbar auf
+   Mallow zu — Linien wachsen durch die Perspektive, je näher, desto
+   größer und schneller wirken sie. Reaktionszeit = Reisezeit der Welle.
+   Anfangs ist die Distanz groß und die Welle langsam (viel Zeit), je
+   näher Mallow dem Gegner kommt, desto kürzer die Distanz und desto
+   schneller die Welle (wenig Zeit). Boss-Wellen sind am schnellsten. */
+function waveSpawnDist(prog){return 12-4*Math.max(0,Math.min(1,prog));} /* 12 m → 8 m */
+function waveTravel(prof,prog){return prof.warn*(1.38-.62*Math.max(0,Math.min(1,prog)));}
+function waveSpeed(prof,prog){return waveSpawnDist(prog)/waveTravel(prof,prog);}
+/* Linien-Art je Gegner: Winkel und Muster passen zum Körper —
+   Raptor Kralle diagonal, Triceratops breite Horn-Linien,
    Pteranodon Sturz-Diagonalen, Mammut schwere Vertikal-Linien,
-   T-Rex Biss-Kreuz, Boss Lava-Linien + Gitter. */
+   T-Rex Biss-Kreuz, Boss Lava-Linien + Gitter. Die Balance-Tabelle
+   begrenzt, wie viel davon je Gegner wirklich kommt. */
 function lineStyle(type){
- if(["claw","paw","jump"].includes(type))return{spacing:.95,ang:.55,width:.045,pat:["grid","cross","fan"]};
- if(["horn","ram","tusk","trunk","stomp","club"].includes(type))return{spacing:1.12,ang:.24,width:.075,pat:["grid","v","grid"]};
- if(["dive","beak","wing","wind","leg"].includes(type))return{spacing:.92,ang:.85,steep:true,width:.045,pat:["fan","cross","grid"]};
- if(["bite","roar"].includes(type))return{spacing:.95,ang:.6,width:.055,pat:["cross","cross","grid"]};
- if(["lava","quake"].includes(type))return{spacing:.95,ang:.4,width:.06,pat:["grid","cross","grid"]};
- return{spacing:.95,ang:.6,width:.05,pat:["grid","cross","v","fan"]};}
-function genAttackLines(gi,px,timeAvail,rng,last,diff,type,lastSafe,finale){
+ if(["claw","paw","jump"].includes(type))return{ang:.55,width:.045,pat:["pair","diag","cross"]};
+ if(["horn","ram","tusk","trunk","stomp","club"].includes(type))return{ang:.22,width:.07,pat:["pair","v","pair"]};
+ if(["dive","beak","wing","wind","leg"].includes(type))return{ang:.85,steep:true,width:.045,pat:["fan","diag","cross"]};
+ if(["bite","roar"].includes(type))return{ang:.6,width:.055,pat:["cross","pair","cross"]};
+ if(["lava","quake"].includes(type))return{ang:.42,width:.06,pat:["pair","cross","grid"]};
+ return{ang:.6,width:.05,pat:["pair","cross","v","fan"]};}
+/* Ruhige, clean lesbare Muster (v12): wenige kurze Schnittlinien statt
+   langer Fäden. Die sichere Spur liegt zwischen den innersten Linien und
+   ist auf einen Blick erkennbar; weitere Linien decken nur die Außen-
+   zonen ab (Anti-Wackel), statt das ganze Bild zu füllen. */
+function genAttackLines(gi,px,timeAvail,rng,last,profile,type,lastSafe,finale){
+ const prof=profile&&profile.lines?profile:profileFor(0,1,finale);
  const st=lineStyle(type||"claw");
- const maxMove=3.4*timeAvail; /* konservativ: Finger + Reaktion */
+ const maxMove=2.9*timeAvail; /* konservativ: Finger + Reaktion, Spur muss schaffbar sein */
  const reachLo=Math.max(-RND_PX,px-maxMove),reachHi=Math.min(RND_PX,px+maxMove);
- const tight=Math.min(.1,(diff||0)*.01);
  const lineAt=(xAt,ang)=>[ang,Math.cos(ang)*xAt+Math.sin(ang)*RND_PY];
- for(let attempt=0;attempt<320;attempt++){
-  /* Sichere Spur verlagert sich: weg von Mallows Position und weg von der
-     letzten sicheren Spur — Wackeln und Stehenbleiben werden bestraft. */
-  let sx=reachLo+rng()*(reachHi-reachLo);
+ const wantLines=prof.lines[0]+Math.floor(rng()*(prof.lines[1]-prof.lines[0]+1));
+ for(let attempt=0;attempt<900;attempt++){
+  /* Sichere Spur verlagert sich weg von Mallows Position (Shift je Gegner)
+     und weg von der letzten sicheren Spur — Wackeln/Stehen wird bestraft,
+     aber Level 1 bleibt mit kleiner Verlagerung und langer Warnzeit leicht. */
+  const dir=rng()<.5?-1:1;
+  const shift=prof.shift[0]+rng()*(prof.shift[1]-prof.shift[0]);
+  let sx=px+dir*shift;
+  if(sx<-2.0||sx>2.0)sx=px-dir*shift;
   sx=Math.max(-2.0,Math.min(2.0,sx));
-  if(attempt<220&&Math.abs(sx-px)<.65&&rng()<.85)continue;
-  if(attempt<220&&lastSafe!==undefined&&lastSafe!==null&&Math.abs(sx-lastSafe)<.85&&rng()<.85)continue;
-  const pattern=finale&&rng()<.6?(rng()<.5?"cross":"grid"):st.pat[Math.floor(rng()*st.pat.length)];
-  const spacing=st.spacing*(finale?.9:1)*(.92+rng()*.16);
-  const cw=.86+rng()*.16-tight; /* halbe Korridorbreite um die sichere Spur */
-  const baseAng=st.steep?(rng()<.5?-1:1)*(.5+rng()*.4):(rng()*2-1)*st.ang;
-  /* Zonen-Abdeckung: Linien über die ganze Breite, nur der Korridor bleibt frei */
-  const xs=[sx-cw,sx+cw];
-  for(let x=sx-cw-spacing;x>-3.1;x-=spacing*(0.92+rng()*.16))xs.push(x);
-  for(let x=sx+cw+spacing;x<3.1;x+=spacing*(0.92+rng()*.16))xs.push(x);
+  if(attempt<240&&lastSafe!==undefined&&lastSafe!==null&&Math.abs(sx-lastSafe)<.7&&rng()<.8)continue;
+  if(sx<reachLo-.2||sx>reachHi+.2)continue;
+  const cw=prof.corridor*(0.96+rng()*.08); /* halbe Korridorbreite */
+  const cross=rng()<prof.cross;
+  const pattern=cross?"cross":st.pat[Math.floor(rng()*st.pat.length)];
+  const baseAng=st.steep?(rng()<.5?-1:1)*Math.min(prof.angle,.45+rng()*.45)
+    :(rng()<.5?-1:1)*(.16+rng()*Math.max(.05,Math.min(prof.angle,st.ang+.25)-.16));
+  /* Positionen: erst die beiden Korridor-Flanken, dann Außenzonen.
+     Bei nur einer Linie (Level 1) schneidet sie neben der sicheren Spur. */
+  /* Flankenabstand winkelkorrigiert: Diagonale Linien lassen sonst eine
+     viel breitere sichere Spur als vertikale (Boss wäre zu leicht). */
+  const flank=cw/Math.max(.6,Math.cos(baseAng));
+  const xs=[];
+  if(wantLines===1)xs.push(sx+(rng()<.5?-1:1)*flank);
+  else{xs.push(sx-flank,sx+flank);
+   const spacing=1.18; /* Außenlinien im Körperabstand: keine zweite große Zone */
+   for(let k=1;xs.length<wantLines;k++){
+    if(k%2===1)xs.push(sx-flank-spacing*Math.ceil(k/2));
+    else xs.push(sx+flank+spacing*(k/2));}}
   let lines=xs.map(x=>{
-   let ang=baseAng+(rng()*2-1)*.07;
-   if(pattern==="v")ang=(x<sx?1:-1)*(.45+rng()*.35);
-   if(pattern==="fan")ang=Math.max(-.95,Math.min(.95,(x-sx)*.32+(rng()*2-1)*.12));
+   let ang=baseAng+(rng()*2-1)*.06;
+   if(pattern==="v")ang=(x<sx?1:-1)*Math.min(prof.angle,.35+rng()*.3);
+   if(pattern==="fan")ang=Math.max(-prof.angle,Math.min(prof.angle,(x-sx)*.3+(rng()*2-1)*.1));
+   if(pattern==="diag")ang=(rng()<.5?-1:1)*Math.min(prof.angle,.3+rng()*.35);
    return lineAt(x,ang);});
-  if(pattern==="cross"){ /* Gegen-Diagonalen kreuz und quer über die Zonen */
-   const ca=-baseAng+(rng()<.5?-1:1)*(.45+rng()*.35);
-   lines.push(lineAt(sx-cw-.3,ca+(rng()*2-1)*.06));
-   lines.push(lineAt(sx+cw+.3,ca+(rng()*2-1)*.06));
-   if(finale||rng()<.4)lines.push(lineAt(sx+(rng()<.5?-1:1)*(cw+spacing),-ca));}
-  if(lines.length<3)continue;
-  /* Keine Wiederholung des letzten Musters */
+  if(pattern==="cross"&&lines.length>=2){
+   /* Eine Gegen-Diagonale kreuzt die Flanke — lesbar statt Chaos:
+      sie ersetzt die äußerste Linie, statt eine weitere hinzuzufügen. */
+   const ca=-baseAng+(rng()<.5?-1:1)*Math.min(prof.angle,.4+rng()*.3);
+   const side=rng()<.5?-1:1;
+   lines[lines.length-1]=lineAt(sx+side*(flank+.55),ca);}
   if(last&&last.length===lines.length&&lines.every(([ang,off],i)=>
    Math.abs(ang-last[i][0])<.09&&Math.abs(off-last[i][1])<.2))continue;
-  /* Harte Prüfung: genau EINE sichere Spur, erreichbar, Rest ist Gefahrenzone */
-  const ivs=safeIntervals(lines);
-  const main=ivs.find(([lo,hi])=>sx>=lo&&sx<=hi);
-  if(!main||main[1]-main[0]<.34)continue;
-  const otherSafe=ivs.filter(iv=>iv!==main).reduce((a,[lo,hi])=>a+(hi-lo),0);
-  if(otherSafe>.14)continue; /* keine zweite sichere Zone zum Wackeln */
+  /* Harte Prüfung: sichere Spur an sx, breit genug und erreichbar.
+     Breite sinkt mit der Balance-Kurve, bleibt aber immer fair. */
+  if(!lineSafeAt(lines,sx))continue;
+  let lo=sx,hi=sx; /* sichere Spur um sx herum ausmessen */
+  while(lo>-RND_PX&&lineSafeAt(lines,lo-.02))lo-=.02;
+  while(hi<RND_PX&&lineSafeAt(lines,hi+.02))hi+=.02;
+  const main=[lo,hi];
+  if(main[1]-main[0]<.35)continue;
   if(Math.min(main[1],reachHi)-Math.max(main[0],reachLo)<.18)continue;
+  const otherSafe=0;
   return{lines,safeCx:sx,safeWidth:main[1]-main[0],fallback:false,pattern,
-   lineWidth:st.width,coverage:1-otherSafe/4.8};}
- /* Rückfall (praktisch nie): Zonen-Gitter um Mallows Position */
- const sx=Math.max(-1.6,Math.min(1.6,px)),lines=[];
- for(const x of[sx-2.7,sx-1.75,sx-.85,sx+.85,sx+1.75,sx+2.7])lines.push(lineAt(x,0));
- const iv=safeIntervals(lines).find(([lo,hi])=>sx>=lo&&sx<=hi)||[-.2,.2];
- return{lines,safeCx:sx,safeWidth:iv[1]-iv[0],fallback:true,pattern:"grid",lineWidth:.05,coverage:1};}
+   lineWidth:st.width,lineLen:prof.finale?1.3:1.18,coverage:1-otherSafe/4.8};}
+ /* Systematischer Rückfall statt Zufall: Spur-Kandidaten um Mallows
+    Position durchprobieren, bis ein faires Muster steht (kein leichtes
+    Zwei-Linien-Muster beim Boss). */
+ for(const off of[.7,-.7,.55,-.55,.85,-.85,.4,-.4,1,-1]){
+  const sx=Math.max(-2,Math.min(2,px+off));
+  if(sx<reachLo||sx>reachHi)continue;
+  const cw=prof.corridor+.06,xs=[];
+  if(wantLines===1)xs.push(sx+cw);
+  else{xs.push(sx-cw,sx+cw);
+   for(let k=1;xs.length<wantLines;k++)
+    xs.push(k%2?sx-cw-1.18*Math.ceil(k/2):sx+cw+1.18*(k/2));}
+  const lines=xs.map(x=>lineAt(x,0));
+  if(!lineSafeAt(lines,sx))continue;
+  let lo=sx,hi=sx;
+  while(lo>-RND_PX&&lineSafeAt(lines,lo-.02))lo-=.02;
+  while(hi<RND_PX&&lineSafeAt(lines,hi+.02))hi+=.02;
+  if(hi-lo>=.35)return{lines,safeCx:sx,safeWidth:hi-lo,fallback:false,
+   pattern:"pair",lineWidth:st.width,lineLen:1.18,coverage:.8};}
+ const sx=Math.max(-1.6,Math.min(1.6,px));
+ const lines=[lineAt(sx-prof.corridor,0),lineAt(sx+prof.corridor,0)];
+ return{lines,safeCx:sx,safeWidth:.34,fallback:true,pattern:"pair",lineWidth:.05,lineLen:1.18,coverage:.6};}
 /*QA-RANDOM-END*/
 
 /* ---------- Spielstand: Fortschritt, Sterne, Rhodium, Gold ----------
@@ -500,20 +586,20 @@ const G={state:"start",enemyIdx:0,selected:0,dist:0,total:100,px:0,tx:0,score:0,
 const gameRng=PARAMS.get("seed")!==null?mulberry32(parseInt(PARAMS.get("seed"),10)||1):Math.random;
 const enemy=()=>ENEMIES[G.enemyIdx];
 function attackList(){const e=enemy();return e.boss?e.atkP[G.phase-1]:e.atk;}
-function warnTime(){return enemy().warn-(enemy().boss?(G.phase-1)*0.05:0);}
-/* Pause nach einem Angriff: kurz, wird über Gegner und Levelverlauf kürzer (Eskalation).
-   Ketten-Angriffe (4. Listeneintrag) folgen fast sofort als zweiter Schlag. */
+function curProfile(finale){return profileFor(G.enemyIdx,G.phase,finale);}
+function warnTime(){return curProfile(G.finale>0||G.finaleQueue.length>0).warn;}
+/* Pause nach einem Angriff aus der Balance-Tabelle: Level 1 langsam
+   (0,95 s), je Gegner kürzer, Boss-Phase 3 am schnellsten (0,30 s).
+   Innerhalb eines Levels zieht das Tempo zum Ende leicht an.
+   Ketten-Angriffe folgen als zweiter Schlag, aber nie hektisch in Level 1. */
 function attackGap(chain){
- /* Finale-Kombo: Angriffe kurz hintereinander, Rhythmus variiert */
- if(G.finaleQueue.length||G.finale>0)return .1+gameRng()*.09;
- if(chain!==undefined)return Math.max(0,chain-.16);
+ const inFinale=G.finaleQueue.length>0||G.finale>0;
+ const prof=curProfile(inFinale);
+ if(chain!==undefined)return Math.max(prof.gap*.45,chain);
  const prog=G.dist/G.total;
- /* Flug vom Gegner dauert 0,42 s: Pause entsprechend kürzer,
-    damit Angriffsdichte und Zyklus unverändert bleiben. Der Rhythmus
-    variiert zusätzlich zufällig um ±18 % (Mittelwert bleibt), damit man
-    sich nicht an einen festen Takt gewöhnen kann. */
- const base=Math.max(.08,.52-G.enemyIdx*.04-prog*.34-(enemy().boss?(G.phase-1)*.07:0));
- return Math.max(.08,base*(.82+gameRng()*.36));}
+ const base=prof.gap*(1-prog*.22);
+ /* Rhythmus variiert um ±15 % (Mittelwert bleibt), kein fester Takt */
+ return Math.max(.18,base*(.85+gameRng()*.3));}
 function resetGame(){resetPlayer();const e=enemy();
  Object.assign(G,{dist:0,total:e.dist,px:0,tx:0,score:0,combo:0,bestCombo:0,lastLines:null,
   attack:null,nextAttack:.55,attackIdx:0,phase:1,shake:0,hurt:0,takedownT:0,tdHit:false,lastType:null,lastGi:-1,lastSafe:null,finale:0,finaleDone:false,finaleQueue:[]});
@@ -525,8 +611,12 @@ function updateHud(){const e=enemy();
  $("combo").textContent="Combo: ×"+(1+Math.floor(G.combo/3))+(G.combo>0?" ("+G.combo+")":"");
  $("currencies").innerHTML="<span class=\'rhIcon\'></span> "+SAVE.rhodium+" · <span class=\'goldIcon\'></span> "+SAVE.gold;
  $("bar").style.width=Math.min(100,G.dist/G.total*100)+"%";
- const m=massPct();$("mass").style.width=m+"%";$("mass").style.background=m<40?"#ff4757":"#ff8fb5";
- $("massLabel").textContent="Mallow: "+m+" % übrig";$("massPill").textContent=m+" %";$("massPill").style.color=m<40?"#ff8a96":"#ffd7e6";
+ const m=massPct();$("mass").style.width=m+"%";
+ /* Lebensfarbe: grün über 60 %, gelb 35–60 %, rot unter 35 % + Pulsieren */
+ $("mass").style.background=m>60?"linear-gradient(180deg,#5ee887,#22b84e)"
+  :m>=35?"linear-gradient(180deg,#ffe45c,#f5a623)":"linear-gradient(180deg,#ff7b86,#e8233a)";
+ $("massWrap").classList.toggle("low",m<35);
+ $("massLabel").textContent="❤ "+m+" %";
  $("goal").textContent=G.state==="takedown"?"Takedown!":
   (e.boss?"👑 BOSS: ":"Gegner "+(G.enemyIdx+1)+"/10: ")+e.name+" · "+Math.max(0,Math.ceil(G.total-G.dist))+" m";
 }
@@ -889,35 +979,44 @@ function drawAttackShape(type,cx,cy,z,nx,ny,L,k,col,pal){
 /* Schnittlinie in der Luft: dünn und hell, zeitaltergefärbt —
    Urzeit Knochenweiß, Boss Orange-Glut. Kein Boden-Element, kein Banner. */
 function cutLineCol(type){return (type==="lava"||type==="quake")?hex("#ff8a3a"):hex("#fff6e0");}
-function drawCutLine(from,to,ang,width,col){
- const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx,L=2.25;
- const A=[to[0]-tx*L,to[1]-ty*L,0],B=[to[0]+tx*L,to[1]+ty*L,0];
- const quadW=(P,Q,w,c)=>quad([P[0]-nx*w,P[1]-ny*w,P[2]],[P[0]+nx*w,P[1]+ny*w,P[2]],
-   [Q[0]+nx*w,Q[1]+ny*w,Q[2]],[Q[0]-nx*w,Q[1]-ny*w,Q[2]],c);
- quadW(A,B,width,col.map(v=>Math.min(1,v*1.3))); /* hell und scharf, kein Balken */
- if(from)quadW(from,to,width*.8,col);} /* Verbindung vom Gegner zur Linie */
+/* v12: kurze, scharfe Schnittlinie als Segment mit spitzen Enden und
+   dunkler Schattenkante — kein langer Faden bis zum Gegner, kein Chaos.
+   Die Linie reist als Welle vom Gegner auf Mallow zu (z von fern nach 0)
+   und wächst dabei durch die Perspektive. */
+function drawCutLine(to,ang,width,col,len,z){
+ const nx=Math.cos(ang),ny=Math.sin(ang),tx=-ny,ty=nx,L=len||1.18,zz=z||0;
+ const A=[to[0]-tx*L,to[1]-ty*L,zz],B=[to[0]+tx*L,to[1]+ty*L,zz];
+ const seg=(w,c,dz)=>{ /* Segment mit spitzen Enden (Klingenform) */
+  const a1=[A[0]+tx*.22-nx*w,A[1]+ty*.22-ny*w,zz+dz],a2=[A[0]+tx*.22+nx*w,A[1]+ty*.22+ny*w,zz+dz];
+  const b1=[B[0]-tx*.22-nx*w,B[1]-ty*.22-ny*w,zz+dz],b2=[B[0]-tx*.22+nx*w,B[1]-ty*.22+ny*w,zz+dz];
+  tri([A[0],A[1],zz+dz],a1,a2,c);quad(a1,b1,b2,a2,c);tri([B[0],B[1],zz+dz],b2,b1,c);};
+ seg(width*2.1,hex("#3a2c22"),-.012); /* dunkle Kante: Linie hebt sich vom Hintergrund ab */
+ seg(width,col.map(v=>Math.min(1,v*1.3)),0);} /* hell und scharf, kein Balken */
 function drawAttack(){
  if(!G.attack)return;const a=G.attack,[colHex]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
  const lineCol=cutLineCol(a.type),lw=a.lineWidth||.05;
- if(a.phase==="warn"){
-  /* Vorschau-Linien kurz pulsierend in der Luft, Gegner holt aus */
-  const pulse=.75+.45*Math.sin(G.time*26);
+ if(a.phase==="pass"){ /* Welle ist an Mallow vorbei: kurz groß durchs Bild */
+  const ft=Math.min(1,a.t/.14),z=3.2*ft;
   a.lines.forEach(([ang,off])=>{
-   const to=attackTarget(ang,off);
-   const from=attackOrigin(a.type,enemy(),off>0?1:-1,enemyZ());
-   drawCutLine(from,to,ang,lw*.42*pulse,lineCol);}); /* dünn und gespannt wie eine Klinge */
+   drawCutLine(attackTarget(ang,off),ang,lw*1.5,hex("#ffffff"),(a.lineLen||1.18)*1.15,z);});
   return;}
- /* Slash: Schnitt exakt auf der Linie, hell aufblitzend, Form des Gegners
-    fliegt vom Körperteil dorthin und macht die Art erkennbar. */
- const ft=Math.max(0,Math.min(1,a.t/FLIGHT_TIME));
+ /* Wellen-Phase: Linien entstehen fern beim Gegner und reisen auf Mallow
+    zu. Fern = klein und blass, nah = groß, hell und scharf. Die Form des
+    Gegners fliegt mit der Welle mit und macht die Art erkennbar. */
+ const ft=Math.max(0,Math.min(1,a.t/a.travel));
+ const z=a.spawnZ*(1-ft); /* spawnZ negativ, Ziel z=0 bei Mallow */
+ const sky=hex(enemy().sky);
+ const mix=lineCol.map((v,i)=>v*(.45+.55*ft)+sky[i]*(1-ft)*.55);
+ const pulse=.85+.3*Math.sin(G.time*22);
  a.lines.forEach(([ang,off],i)=>{
   const nx=Math.cos(ang),ny=Math.sin(ang);
-  const from=a.from?a.from[i]:attackOrigin(a.type,enemy(),off>=0?1:-1,enemyZ());
-  const to=a.to?a.to[i]:attackTarget(ang,off);
-  drawCutLine(from,to,ang,lw*(1.5-.9*ft),ft<.35?hex("#ffffff"):lineCol); /* heller Blitz entlang der Linie */
-  if(i<2){const[cx,cy,z]=flightPoint(from,to,ft); /* Form nur als Akzent, Linie bleibt Hauptelement */
-   const L=.68*Math.pow(Math.max(1,(CAM.z-z)/CAM.z),.55),k=L/.68;
-   drawAttackShape(a.type,cx,cy,z,nx,ny,L,k,col,null);}});}
+  const to=attackTarget(ang,off);
+  drawCutLine(to,ang,lw*(.55+.75*ft)*pulse,ft>.88?hex("#ffffff"):mix,
+   (a.lineLen||1.18)*(.8+.35*ft),z); /* dünn und gespannt wie eine Klinge, wächst näher */
+  if(i<1&&ft>.18){const from=attackOrigin(a.type,enemy(),off>=0?1:-1,enemyZ());
+   const[cx,cy,cz]=flightPoint(from,[to[0],to[1],z],Math.min(1,ft*1.15));
+   const L=.52*Math.pow(Math.max(1,(CAM.z-cz)/CAM.z),.55),k=L/.68;
+   drawAttackShape(a.type,cx,cy,cz,nx,ny,L,k,col,null);}});}
 /* Kulissen-Regel für alle Welten (Constantin, 29.12.2026): Jede Welt hat
    einen ikonischen Ort im Hintergrund oder seitlich, normale Gegner kämpfen
    auf dem Weg davor, und der Bossfight findet AM ikonischen Ort statt —
@@ -1008,11 +1107,13 @@ function drawWorld(){
  if(e.boss)for(let i=0;i<6;i++){const z=2-((i*11+G.dist*.42)%70);if(z<ez-1)continue;
   flatDisc((i%2?1:-1)*4.9,.04,z,1.15,C.lava,14);flatDisc((i%2?1:-1)*4.9,.06,z,.65,hex("#ffb03a"),12);}
  const fall=G.state==="takedown"?Math.min(1,G.takedownT*1.6):0;
- const atkPose=G.attack&&(G.attack.phase==="warn"||(G.attack.phase==="slash"&&G.attack.t<.22))?(G.attack.lines[0][1]>=0?1:-1):0;
- /* Windup: Pose baut sich in 72 % der Warnzeit auf, hält dann (Spannungs-Pause) */
- const windup=G.attack&&G.attack.phase==="warn"
-  ?{type:G.attack.type,p:Math.min(1,G.attack.t/((G.attack.warn||warnTime())*.72))}:null;
- drawEnemy(ez,fall,menu?1:atkPose,G.attack&&G.attack.phase==="slash"?Math.min(1,G.attack.t/.22):0,menu?ENEMIES[0]:null,windup);
+ const atkPose=G.attack&&G.attack.phase==="wave"?(G.attack.lines[0][1]>=0?1:-1):0;
+ /* Windup: Gegner holt aus, während die Welle entsteht (erste 35 % der
+    Reisezeit), wirft sie dann los (Follow-through) und die Welle reist. */
+ const wft=G.attack&&G.attack.phase==="wave"?G.attack.t/G.attack.travel:1;
+ const windup=G.attack&&G.attack.phase==="wave"&&wft<.5
+  ?{type:G.attack.type,p:Math.min(1,wft/.35)}:null;
+ drawEnemy(ez,fall,menu?1:atkPose,G.attack&&G.attack.phase==="wave"?Math.max(0,Math.min(1,(wft-.35)/.2)):0,menu?ENEMIES[0]:null,windup);
  drawAttack();
  for(const pt of particles)box(pt.x,pt.y,pt.z,pt.size,pt.size,pt.size,pt.col,pt.life*5);
  if(menu){const keepPx=G.px;G.px=-.95;drawMallow();G.px=keepPx;}else drawMallow();
@@ -1053,27 +1154,28 @@ function startAttack(){const list=attackList();
     Warnzeit variiert leicht mit; die Fairness-Rechnung nutzt genau die
     verfügbare Zeit (Warnung + Flug) und Mallows aktuelle Position. */
  const inFinale=G.finale>0||G.finaleQueue.length>0;
- const warn=Math.max(.48,warnTime()*(inFinale?.68:.78)+(gameRng()*.08-.03));
- const diff=G.enemyIdx+(enemy().boss?G.phase:0);
- const gen=genAttackLines(gi,G.px,warn+FLIGHT_TIME,gameRng,G.lastLines,diff,type,G.lastSafe,inFinale);
+ const prof=curProfile(inFinale);
+ /* Reisezeit der Welle = Reaktionszeit: Anfang langsam/viel Zeit,
+    je näher am Gegner desto schneller/weniger Zeit, Boss am schnellsten.
+    Nur leicht variiert (±0,03 s), Fairness rechnet mit der echten Zeit. */
+ const prog=G.dist/G.total;
+ const travel=Math.max(.38,waveTravel(prof,prog)+(gameRng()*.06-.03));
+ const gen=genAttackLines(gi,G.px,travel,gameRng,G.lastLines,prof,type,G.lastSafe,inFinale);
  G.lastLines=gen.lines;G.lastSafe=gen.safeCx;
- /* Kein Warnbanner/Warntext: Telegraph ist die Vorschau-Linie in der Luft
+ /* Kein Warnbanner/Warntext: Telegraph ist die anreisende Welle selbst
     plus Windup-Pose und Sound. Nichts am Boden, kein Text. */
- G.attack={lines:gen.lines,type,chain,phase:"warn",t:0,z:enemyZ(),warn,safeCx:gen.safeCx,lineWidth:gen.lineWidth,pattern:gen.pattern};
+ G.attack={lines:gen.lines,type,chain,phase:"wave",t:0,travel,warn:travel,
+  spawnZ:-waveSpawnDist(prog),z:-waveSpawnDist(prog),safeCx:gen.safeCx,
+  lineWidth:gen.lineWidth,lineLen:gen.lineLen,pattern:gen.pattern};
  sWindup(type);
  if(type==="roar"||type==="lava")sRoar();}
-/* Abwurf: Herkunft (Gegner-Körperteil) und Ziel (Schnittlinie) je Linie festhalten.
-   Alle Linien starten synchron am Gegner und fächern zu ihren Schnittlinien auf. */
-function launchAttack(){const a=G.attack,ez=enemyZ();
- a.phase="slash";a.t=0;
- a.from=a.lines.map(([ang,off],i)=>{const o=attackOrigin(a.type,enemy(),off>0?1:off<0?-1:(i%2?1:-1),ez);
-  const to=attackTarget(ang,off);o[0]+=to[0]*.22;return o;}); /* leicht aufgefächert, bleibt am Körper */
- a.to=a.lines.map(([ang,off])=>attackTarget(ang,off));
- a.z=a.from[0][2];sSlash();spawnDust(a,0);}
-/* Staub beim physischen Hieb (nur Optik): am Abwurf-Ort, unterwegs und am Treffer */
+/* Demo-Hilfe: Welle kurz vor der Ankunft zeigen (kein eigener Abwurf mehr,
+   die Welle reist von Anfang an). */
+function launchAttack(){const a=G.attack;if(!a)return;a.t=a.travel*.82;}
+/* Staub beim physischen Hieb (nur Optik): unterwegs und am Treffer */
 function spawnDust(a,ft){a.lines.forEach(([ang,off],i)=>{
- const from=a.from?a.from[i]:attackOrigin(a.type,enemy(),off>=0?1:-1,enemyZ());
- const to=a.to?a.to[i]:attackTarget(ang,off);
+ const from=attackOrigin(a.type,enemy(),off>=0?1:-1,enemyZ());
+ const to0=attackTarget(ang,off),to=[to0[0],to0[1],a.spawnZ*(1-ft)];
  const[cx,cy,cz]=flightPoint(from,to,ft);
  for(let j=0;j<6;j++){const t=(Math.random()-.5)*2.2;
   particles.push({x:cx+t*.6,y:cy+(Math.random()-.5)*.8,z:cz,vx:(Math.random()-.5)*1.6,vy:.3+Math.random()*1.2,
@@ -1083,13 +1185,14 @@ function resolveAttack(){const a=G.attack;let anyHit=false,coreHit=false,nearMin
  for(const[ang,off]of a.lines){
   const r=applyCut(ang,off);
   if(r.hit){anyHit=true;coreHit=coreHit||r.coreHit;}else nearMin=Math.min(nearMin,r.near);}
- G.attack=null;
+ a.phase="pass";a.t=0; /* Welle fliegt an Mallow vorbei, dann Pause */
  if(anyHit){G.combo=0;G.shake=1;G.hurt=.45;G.hitstop=.07;sCut();G.vib(90); /* kurzes Zeitgefühl beim Schnitt */
-  const m=massPct();popup(coreHit?"KERN GETROFFEN!":"Abgeschnitten! "+m+" % übrig","#ff8fb5");
-  diag("Schnitt Gegner "+(G.enemyIdx+1)+" Masse "+m+" % Kern "+coreHit);
-  if(coreHit||m<25)return lose(coreHit?"Dein rosa Kern wurde durchtrennt.":
-   "Nur noch "+m+" % von dir übrig — zu wenig zum Weiterlaufen.");}
- else{G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
+  const m=massPct();
+  popup(coreHit?"Mitte getroffen! "+m+" % übrig — weiter!":"Abgeschnitten! "+m+" % übrig","#ff8fb5");
+  diag("Schnitt Gegner "+(G.enemyIdx+1)+" Masse "+m+" % Mitte "+coreHit);
+  if(m<=LOSE_MASS){G.attack=null;return lose(
+   "Nur noch "+m+" % von dir übrig — bei 15 % oder weniger ist Schluss.");}}
+ else{sSlash();G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
   const mult=1+Math.floor(G.combo/3);let pts=10*mult;
   if(nearMin<.38){pts+=25*mult;popup("Knapp! +"+pts);sNear();G.vib(25);}
   else if(G.combo%3===0)popup("Combo ×"+mult+"!");
@@ -1152,12 +1255,11 @@ function step(dt){G.time+=dt;
      diag("Boss-Phase "+ph);}}
    if(!G.attack){G.nextAttack-=dt;if(G.nextAttack<=0)startAttack();}
    else{const a=G.attack;a.t+=dt;
-    if(a.phase==="warn"&&a.t>=(a.warn||warnTime()))launchAttack();
-    else if(a.phase==="slash"){const ft=a.t/FLIGHT_TIME;
-     if(a.from)a.z=flightPoint(a.from[0],a.to[0],ft)[2];
-     if(Math.random()<.55)spawnDust(a,Math.min(1,ft)); /* Staubspur unterwegs */
-     if(a.t>=FLIGHT_TIME){const chain=a.chain;spawnDust(a,1);resolveAttack();
-      if(G.state==="play")G.nextAttack=attackGap(chain);}}}}
+    if(a.phase==="wave"){const ft=a.t/a.travel;a.z=a.spawnZ*(1-Math.min(1,ft));
+     if(ft>.45&&Math.random()<.4)spawnDust(a,Math.min(1,ft)); /* Staubspur unterwegs */
+     if(a.t>=a.travel){spawnDust(a,1);resolveAttack();}} /* Welle erreicht Mallow: Schnitt */
+    else if(a.phase==="pass"&&a.t>=.14){const chain=a.chain;G.attack=null;
+     if(G.state==="play")G.nextAttack=attackGap(chain);}}}
   updateHud();}
  else if(G.state==="takedown"){G.takedownT+=dt;
   G.px+=(0-G.px)*Math.min(1,dt*5);
@@ -1231,7 +1333,7 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
  resetGame();renderSelect();
  if(DEMO==="win"||DEMO==="lose"||DEMO==="pause"){$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.freeze=true;G.dist=G.total;
   if(DEMO==="win"){G.score=420;G.bestCombo=9;win();}
-  if(DEMO==="lose"){G.dist=G.total*.6;lose("Dein rosa Kern wurde durchtrennt.");$("endCard").hidden=false;}
+  if(DEMO==="lose"){G.dist=G.total*.6;lose("Nur noch 12 % von dir übrig — bei 15 % oder weniger ist Schluss.");$("endCard").hidden=false;}
   if(DEMO==="pause"){G.state="pause";$("pauseCard").hidden=false;}
   updateHud();}
  else if(DEMO!=="select"){$("startCard").hidden=true;document.querySelector(".hud").style.visibility="visible";document.querySelector(".controls").style.visibility="visible";G.state="play";G.freeze=true;
@@ -1244,17 +1346,18 @@ if(DEMO){if(DEMO!=="select"){SAVE.rhodium=145;SAVE.gold=320;}
    if(wantType)G.attackIdx=Math.max(0,list.findIndex(a=>a[1]===wantType));
    else if(want>0)G.attackIdx=Math.max(0,list.findIndex(a=>a[0]===want));
    startAttack();
-   /* Demo-Windup: Pose sichtbar aufgebaut (Spannungs-Pause kurz vor Abwurf) */
-   G.attack.t=(G.attack.warn||warnTime())*Math.max(0,Math.min(1,parseFloat(PARAMS.get("wfrac")||"0.85")||0));
-   if(DEMO==="slash"){launchAttack();
-    const fl=parseFloat(PARAMS.get("flight")||"0.82");
-    G.attack.t=FLIGHT_TIME*Math.max(0,Math.min(1,isNaN(fl)?.82:fl));
-    G.attack.z=flightPoint(G.attack.from[0],G.attack.to[0],G.attack.t/FLIGHT_TIME)[2];
-    spawnDust(G.attack,G.attack.t/FLIGHT_TIME);}}
+   /* Demo-Welle: Reisefortschritt per wfrac/flight (0 = beim Gegner, 1 = bei Mallow) */
+   const wfrac=parseFloat(PARAMS.get("flight")||PARAMS.get("wfrac")||"0.55");
+   G.attack.t=G.attack.travel*Math.max(0,Math.min(1,isNaN(wfrac)?.55:wfrac));
+   G.attack.z=G.attack.spawnZ*(1-G.attack.t/G.attack.travel);
+   if(DEMO==="slash")spawnDust(G.attack,G.attack.t/G.attack.travel);}
   if(DEMO==="hit"){G.dist=G.total*.62;G.px=.25;G.tx=.25;G.score=210;
    applyCut(.55,.95);if(pieces[0]){pieces[0].x+=.9;pieces[0].y+=.5;pieces[0].rot=.7;}
    G.hurt=.4;popup("Abgeschnitten! "+massPct()+" % übrig","#ff8fb5");}
   if(DEMO==="takedown"){G.dist=G.total;G.state="takedown";G.takedownT=1.0;G.tdHit=true;}
+  const demoMass=parseFloat(PARAMS.get("mass")||"");
+  if(demoMass>0&&demoMass<100){ /* Screenshot: Lebensbalken in jeder Farbe prüfen */
+   playerPoly=playerPoly.map(pt=>({x:pt.x*demoMass/100,y:pt.y,cut:pt.cut}));}
   updateHud();}}
 requestAnimationFrame(loop);
 </script>
