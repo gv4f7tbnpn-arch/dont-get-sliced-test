@@ -161,7 +161,8 @@ function flatDisc(cx,cy,cz,r,col,seg=16){for(let i=0;i<seg;i++){const a1=i/seg*6
  tri([cx,cy,cz],[cx+Math.cos(a2)*r,cy,cz+Math.sin(a2)*r],[cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r],col);}}
 
 /* ---------- Spielfigur: Polygon, exakt geschnitten (unveränderter Kern) ---------- */
-const PLAYER_Y=.78,PATH_HALF=2.1;
+const PLAYER_Y=.78,PATH_HALF=2.95; /* v7: deutlich breiteres Spielfeld, mehr seitlicher Raum */
+const CAM={z:10.9,y:4.0,fov:1.08,tdZ:12.6,tdY:4.7}; /* Kamera weiter weg/höher: alles kleiner, mehr Welt sichtbar */
 function roundedRect(w,h,r,n=5){const pts=[],cs=[[w/2-r,h/2-r,0],[-w/2+r,h/2-r,90],[-w/2+r,-h/2+r,180],[w/2-r,-h/2+r,270]];
  for(const[cx,cy,a0]of cs)for(let i=0;i<=n;i++){const a=(a0+i/n*90)*Math.PI/180;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,cut:false});}
  return pts;}
@@ -574,9 +575,9 @@ function lineQuad(cx,cy,z,nx,ny,w,L,col){const tx=-ny,ty=nx;
    die auf Mallow zeigen. Sonst nichts — in 0,3 s lesbar. */
 function warnStrip(ang,off){
  const nx=Math.cos(ang);
- const gx=Math.max(-2.6,Math.min(2.6,Math.abs(nx)>.25?off/nx:(off>=0?2.6:-2.6)));
+ const gx=Math.max(-3.4,Math.min(3.4,Math.abs(nx)>.25?off/nx:(off>=0?3.4:-3.4)));
  const w=.17+Math.sin(G.time*14)*.02;
- quad([gx-w,.13,1.0],[gx+w,.13,1.0],[gx+w,.13,-3.8],[gx-w,.13,-3.8],STRIP);
+ quad([gx-w,.13,1.2],[gx+w,.13,1.2],[gx+w,.13,-5.2],[gx-w,.13,-5.2],STRIP);
  for(const z of[-.85,-2.15])
   tri([gx-.17,.145,z-.2],[gx+.17,.145,z-.2],[gx,.145,z+.24],C.warn);
  /* Zwei rote Dreiecke direkt auf der Schnittlinie, Spitzen zur Mitte:
@@ -588,49 +589,70 @@ function warnStrip(ang,off){
       [cx+tx*e*.66+nx*.16,cy+ty*e*.66+ny*.16,.55],
       [cx+tx*e*.66-nx*.16,cy+ty*e*.66-ny*.16,.55],C.warn);}
 /* Kralle/Pranke: drei helle, gebogene Kratzbögen mit dunkler Schattenkante */
-function clawArcs(cx,cy,z,nx,ny,L,k=1){
+function clawArcs(cx,cy,z,nx,ny,L,k=1,pal=null){
  const tx=-ny,ty=nx;
- for(const off of[-.2*k,0,.2*k])for(const[dw,col,dz]of[[.068*k,SCRATCH,-.015],[.05*k,BONE,0]]){
+ for(const off of[-.2*k,0,.2*k])for(const[dw,col,dz]of[[.068*k,pal?pal.shadow:SCRATCH,-.015],[.05*k,pal?pal.main:BONE,0]]){
   let prev=null;
   for(let i=0;i<=10;i++){const t=-L+2*L*i/10;
-   const bow=.24*k*(1-(t/L)*(t/L)),o=off+bow-(col===SCRATCH?.025*k:0);
+   const bow=.24*k*(1-(t/L)*(t/L)),o=off+bow-(dz<0?.025*k:0);
    const w=dw*(1-.55*Math.abs(t)/L);
    const px=cx+tx*t+nx*o,py=cy+ty*t+ny*o;
    const cur=[[px-nx*w,py-ny*w,z+dz],[px+nx*w,py+ny*w,z+dz]];
    if(prev)quad(prev[0],prev[1],cur[1],cur[0],col);
    prev=cur;}}}
 /* Horn/Stoßzahn/Stachel/Schnabel/Bein: EIN Knochen-Stoß, Spitze nach unten */
-function boneThrust(cx,cy,z,nx,ny,L,col,k=1){
+function boneThrust(cx,cy,z,nx,ny,L,col,k=1,pal=null){
  let tx=-ny,ty=nx;if(ty>0){tx=-tx;ty=-ty;}
  const P=(t,o)=>[cx+tx*t+nx*o*k,cy+ty*t+ny*o*k,z];
  const pts=[P(L,0),P(L*.25,.14),P(-L*.9,.2),P(-L*.9,-.2),P(L*.25,-.14)];
  for(let i=1;i<pts.length-1;i++)tri(pts[0],pts[i],pts[i+1],col);
- tri(P(L*.8,0),P(-L*.6,.09),P(-L*.6,-.09),BONESH);}
+ tri(P(L*.8,0),P(-L*.6,.09),P(-L*.6,-.09),pal?pal.shadow:BONESH);}
 /* Biss: zwei Zahnreihen, wenige große Zähne, dunkler Kiefer dazwischen */
-function teethBand(cx,cy,z,nx,ny,L,k=1){
+function teethBand(cx,cy,z,nx,ny,L,k=1,pal=null){
  const tx=-ny,ty=nx,step=.41*L;
- lineQuad(cx,cy,z-.02,nx,ny,.22*k,L,SHADOW);
+ lineQuad(cx,cy,z-.02,nx,ny,.22*k,L,pal?pal.shadow:SHADOW);
  for(const sd of[-1,1])for(let t=-L+(sd>0?step/2:0);t<L-step*.2;t+=step){
   tri([cx+tx*t+nx*.22*k*sd,cy+ty*t+ny*.22*k*sd,z],
       [cx+tx*(t+step*.78)+nx*.22*k*sd,cy+ty*(t+step*.78)+ny*.22*k*sd,z],
-      [cx+tx*(t+step*.39)+nx*.06*k*sd,cy+ty*(t+step*.39)+ny*.06*k*sd,z],BONE);}}
+      [cx+tx*(t+step*.39)+nx*.06*k*sd,cy+ty*(t+step*.39)+ny*.06*k*sd,z],pal?pal.main:BONE);}}
 /* Schwanz/Keule/Ramme/Rüssel/Stampfer/Flügel/Brüllen: breite Staubwolke,
    wenige große Scheiben statt vieler kleiner */
-function dustCloud(cx,cy,z,nx,ny,L,k=1){
+function dustCloud(cx,cy,z,nx,ny,L,k=1,pal=null){
  const tx=-ny,ty=nx;
  for(let i=0;i<5;i++){const t=-L+L*i/2,o=(i%2?.09:-.09)*k;
-  disc(cx+tx*t+nx*o,cy+ty*t+ny*o,z,(.32+(i%2?.05:0))*k,i%2?DUST:DUST2,11);}}
+  disc(cx+tx*t+nx*o,cy+ty*t+ny*o,z,(.32+(i%2?.05:0))*k,pal?(i%2?pal.main:pal.shadow):(i%2?DUST:DUST2),11);}}
 /* Lava: wenige große Brocken mit Glut-Kern, keine Linie */
-function lavaChunks(cx,cy,z,nx,ny,L,k=1){
+function lavaChunks(cx,cy,z,nx,ny,L,k=1,pal=null){
  const tx=-ny,ty=nx;
  for(const[t,r0,o0]of[[-.78,.3,.06],[-.26,.37,-.08],[.26,.34,.08],[.78,.29,-.05]]){const r=r0*k,o=o0*k;
   const px=cx+tx*t*L+nx*o,py=cy+ty*t*L+ny*o;
-  disc(px,py,z,r,ROCKD,9);
-  disc(px,py,z+.03,r*.52,C.lava,8);
-  disc(px+nx*.08*k,py+ny*.08*k,z+.05,r*.24,EMBER,7);}}
+  disc(px,py,z,r,pal?pal.shadow:ROCKD,9);
+  disc(px,py,z+.03,r*.52,pal?pal.main:C.lava,8);
+  disc(px+nx*.08*k,py+ny*.08*k,z+.05,r*.24,pal?pal.light:EMBER,7);}}
+/* Angriffs-Vorschau wie im Tofu-Spiel (Constantin, 29.12.2026): Vor dem Abwurf
+   zeigt eine pulsierende Geister-Silhouette exakt Form und Linie des kommenden
+   Angriffs an der Schnittlinie — zeitalterpassend (Urzeit: Kralle/Horn/Zahnreihen/
+   Lava als Form), in Warnrot als UI lesbar. Der echte Angriff fliegt danach vom
+   Gegner und trifft exakt in der Vorschau ein. Halbtransparenz wird durch helle
+   Warnfarben simuliert (Renderer ohne Alpha), Puls durch Farbwechsel + Skalierung. */
+const GHOST={main:hex("#ff7b88"),shadow:hex("#c23b4a"),light:hex("#ffc2c9")},
+ GHOST2={main:hex("#ffb3ba"),shadow:hex("#e05a68"),light:hex("#ffe0e4")};
+function drawAttackShape(type,cx,cy,z,nx,ny,L,k,col,pal){
+ if(type==="lava")lavaChunks(cx,cy,z,nx,ny,L,k,pal);
+ else if(type==="bite")teethBand(cx,cy,z,nx,ny,L,k,pal);
+ else if(type==="claw"||type==="paw")clawArcs(cx,cy,z,nx,ny,L,k,pal);
+ else if(["horn","spike","beak","tusk","leg"].includes(type))boneThrust(cx,cy,z,nx,ny,L,pal?pal.main:col,k,pal);
+ else dustCloud(cx,cy,z,nx,ny,L,k,pal);}
+function drawPreview(a){
+ const pulse=.5+.5*Math.sin(G.time*15),pal=pulse>.5?GHOST:GHOST2;
+ const L=1.08*(1+.05*Math.sin(G.time*15)),k=L/1.08;
+ for(const[ang,off]of a.lines){const nx=Math.cos(ang),ny=Math.sin(ang);
+  const[cx,cy]=attackTarget(ang,off);
+  drawAttackShape(a.type,cx,cy,.48,nx,ny,L,k,null,pal);}}
 function drawAttack(){
  if(!G.attack)return;const a=G.attack,[colHex]=ASTYLE[a.type]||ASTYLE.claw,col=hex(colHex);
  for(const[ang,off]of a.lines)warnStrip(ang,off); /* Warn-Schatten bleibt bis zum Treffer */
+ drawPreview(a); /* Geister-Vorschau bleibt als Zielmarke bis zum Treffer */
  if(a.phase==="warn")return;
  /* Physische Form fliegt vom Gegner auf Mallow zu, wird perspektivisch größer
     und trifft exakt an der gewarnten Schnittlinie ein (Ziel = attackTarget). */
@@ -641,44 +663,40 @@ function drawAttack(){
   const to=a.to?a.to[i]:attackTarget(ang,off);
   const[cx,cy,z]=flightPoint(from,to,ft);
   /* Scheinbare Größe teilweise ausgleichen, damit die Herkunft am Gegner lesbar ist */
-  const L=1.08*Math.pow(Math.max(1,(7.9-z)/7.9),.55),k=L/1.08;
-  if(a.type==="lava")lavaChunks(cx,cy,z,nx,ny,L,k);
-  else if(a.type==="bite")teethBand(cx,cy,z,nx,ny,L,k);
-  else if(a.type==="claw"||a.type==="paw")clawArcs(cx,cy,z,nx,ny,L,k);
-  else if(["horn","spike","beak","tusk","leg"].includes(a.type))boneThrust(cx,cy,z,nx,ny,L,col,k);
-  else dustCloud(cx,cy,z,nx,ny,L,k);});}
+  const L=1.08*Math.pow(Math.max(1,(CAM.z-z)/CAM.z),.55),k=L/1.08;
+  drawAttackShape(a.type,cx,cy,z,nx,ny,L,k,col,null);});}
 function drawWorld(){
  verts=[];const e=enemy(),ez=enemyZ(),prog=G.dist/G.total*100;
- quad([-60,-2,-90],[60,-2,-90],[60,45,-90],[-60,45,-90],hex(e.sky));
- disc(-16,13,-88,3.4,hex("#fff3b0"),20);
- pyramid(20,0,-80,17,e.boss?24:20,C.volcano);pyramid(20,e.boss?19:15.5,-80,4.5,4.5,C.lava);
- if(e.boss){pyramid(20,10,-79,2.2,9,C.lava);} /* Lava-Strom am Vulkan */
- pyramid(-26,0,-78,13,13,hex("#5b7a52"));pyramid(34,0,-72,10,9,hex("#5b7a52"));
- quad([-40,0,12],[40,0,12],[40,0,-90],[-40,0,-90],hex(e.ground));
+ quad([-85,-2,-95],[85,-2,-95],[85,55,-95],[-85,55,-95],hex(e.sky));
+ disc(-22,15,-92,3.8,hex("#fff3b0"),20);
+ pyramid(27,0,-84,19,e.boss?26:22,C.volcano);pyramid(27,e.boss?20.5:17,-84,5,5,C.lava);
+ if(e.boss){pyramid(27,11,-83,2.4,10,C.lava);} /* Lava-Strom am Vulkan */
+ pyramid(-34,0,-80,15,15,hex("#5b7a52"));pyramid(44,0,-74,12,10,hex("#5b7a52"));pyramid(-48,0,-70,10,8,hex("#4c6e46"));pyramid(56,0,-66,9,7,hex("#4c6e46"));
+ quad([-55,0,14],[55,0,14],[55,0,-95],[-55,0,-95],hex(e.ground));
  /* Natürlicher Steinpfad: versetzte, unterschiedlich breite Steine, Erde und Grasbüschel.
     Bewegung entsteht durch Parallaxe der Umgebung, nicht durch ein gleichmäßiges Band. */
  const scroll=G.dist*.42;
  quad([-PATH_HALF-.75,.015,10],[PATH_HALF+.75,.015,10],[PATH_HALF+.75,.015,ez-2],[-PATH_HALF-.75,.015,ez-2],hex("#8a6b48"));
  for(let i=0;i<34;i++){const raw=i*1.85-(scroll%1.85),z=7-raw;if(z<ez-1.5)continue;
   const seed=Math.floor(scroll/1.85)+i, rnd=n=>{const x=Math.sin(seed*127.1+n*311.7)*43758.5453;return x-Math.floor(x);};
-  const w=2.1+rnd(1)*1.25,x=(rnd(2)-.5)*.85;
+  const w=3.1+rnd(1)*1.9,x=(rnd(2)-.5)*1.3;
   box(x-w*.24,.035,z,w*.46,.11,.85+rnd(3)*.55,i%3?C.stone:C.stone2,(rnd(4)-.5)*.16);box(x+w*.25,.045,z+(rnd(13)-.5)*.25,w*.44,.12,.8+rnd(14)*.5,i%3?C.stone2:C.stone,(rnd(15)-.5)*.18);
-  if(i%2===0)box(x+(rnd(5)-.5)*1.6,.11,z+(rnd(6)-.5)*.7,.55,.05,.1,C.rock,(rnd(7)-.5)*1.2);
+  if(i%2===0)box(x+(rnd(5)-.5)*2.4,.11,z+(rnd(6)-.5)*.7,.55,.05,.1,C.rock,(rnd(7)-.5)*1.2);
   for(const sd of[-1,1])if(rnd(sd+8)>.35){const gx=sd*(PATH_HALF+.45+rnd(sd+9)*.8);
    pyramid(gx,.02,z+(rnd(sd+10)-.5),.34,.75+rnd(sd+11)*.55,i%2?C.leaf:C.leaf2,(rnd(sd+12)-.5)*.5);}}
- cyl(0,.02,ez,3.6,.22,C.stone2,18);
- pyramid(0,0,ez-7,7.5,8.5,C.rock);pyramid(-5.5,0,ez-6,4,5,C.stone2);pyramid(5.5,0,ez-6,4,5.5,C.stone2);
+ cyl(0,.02,ez,4.8,.22,C.stone2,20);
+ pyramid(0,0,ez-8,9.5,9.5,C.rock);pyramid(-7.5,0,ez-7,5,6,C.stone2);pyramid(7.5,0,ez-7,5,6.5,C.stone2);pyramid(-12,0,ez-6,4,4.5,C.rock);pyramid(12,0,ez-6,4,5,C.rock);
  disc(0,2.4,ez-4.6,2.3,C.black,18);
- for(let i=0;i<16;i++){const seed=i*37.7;
+ for(let i=0;i<20;i++){const seed=i*37.7;
   let z=8-((i*7.3+G.dist*.42)%105);if(z<ez-4)z=ez-4-((i*13)%20);
-  for(const sd of[-1,1]){const x=sd*(4.6+((seed*sd)%3+3)%3);
+  for(const sd of[-1,1]){const x=sd*(6.3+((seed*sd)%3+3)%3*1.5);
    if((i+(sd>0?1:0))%3===0){box(x,.5,z,1.1,1,1.1,C.rock,.4);box(x+.5,1.15,z,0.7,.6,.7,C.stone,-.3);}
    else{cyl(x,1.1,z,.28,2.2,C.trunk,7);pyramid(x,2.0,z,1.5,2.6,i%2?C.leaf:C.leaf2);
     pyramid(x,3.4,z,1.05,2.0,i%2?C.leaf2:C.leaf);}}}
  for(let i=0;i<5;i++){const z=4-((i*19+G.dist*.42)%80);if(z<ez)continue;
-  box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,.8);box((i%2?1:-1)*3.4,.25,z,.18,1.5,.18,C.bone,-.8);}
+  box((i%2?1:-1)*4.7,.25,z,.18,1.5,.18,C.bone,.8);box((i%2?1:-1)*4.7,.25,z,.18,1.5,.18,C.bone,-.8);}
  if(e.boss)for(let i=0;i<6;i++){const z=2-((i*11+G.dist*.42)%70);if(z<ez-1)continue;
-  flatDisc((i%2?1:-1)*3.6,.04,z,1.05,C.lava,14);flatDisc((i%2?1:-1)*3.6,.06,z,.6,hex("#ffb03a"),12);}
+  flatDisc((i%2?1:-1)*4.9,.04,z,1.15,C.lava,14);flatDisc((i%2?1:-1)*4.9,.06,z,.65,hex("#ffb03a"),12);}
  const fall=G.state==="takedown"?Math.min(1,G.takedownT*1.6):0;
  const atkPose=G.attack&&(G.attack.phase==="warn"||(G.attack.phase==="slash"&&G.attack.t<.22))?(G.attack.lines[0][1]>=0?1:-1):0;
  drawEnemy(ez,fall,atkPose,G.attack&&G.attack.phase==="slash"?Math.min(1,G.attack.t/.22):0);
@@ -687,11 +705,11 @@ function drawWorld(){
  drawMallow();
  const asp=canvas.width/canvas.height;
  const shakeX=G.shake>0?(Math.random()-.5)*G.shake*.5:0,shakeY=G.shake>0?(Math.random()-.5)*G.shake*.4:0;
- const camZ=G.state==="takedown"?9.6:7.9,camY=G.state==="takedown"?3.7:2.75;
+ const camZ=G.state==="takedown"?CAM.tdZ:CAM.z,camY=G.state==="takedown"?CAM.tdY:CAM.y;
  /* Leicht seitliche Kamera: zeigt Mallows Tiefe, Schnittfläche und Wegkanten in 3D. */
- const camX=1.12+G.px*.22+Math.sin(G.time*.55)*.12;
- const m=matMul(matPersp(1.02,asp,.1,140),
-   matLook([camX+shakeX,camY+shakeY,camZ],[G.px*.3-.1,1.22,-9],[0,1,0]));
+ const camX=1.5+G.px*.2+Math.sin(G.time*.55)*.12;
+ const m=matMul(matPersp(CAM.fov,asp,.1,160),
+   matLook([camX+shakeX,camY+shakeY,camZ],[G.px*.28-.1,1.35,-11],[0,1,0]));
  gl.viewport(0,0,canvas.width,canvas.height);
  const sky=hex(e.sky);gl.clearColor(sky[0],sky[1],sky[2],1);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -816,7 +834,7 @@ addEventListener("resize",resize);resize();
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,tx:G.tx};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{if(!drag)return;
- G.tx=Math.max(-PATH_HALF+.55,Math.min(PATH_HALF-.55,drag.tx+(e.clientX-drag.x)/innerWidth*4.6));});
+ G.tx=Math.max(-PATH_HALF+.55,Math.min(PATH_HALF-.55,drag.tx+(e.clientX-drag.x)/innerWidth*6.4));});
 for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>drag=null);
 addEventListener("keydown",e=>{if(e.key==="ArrowLeft")G.tx=Math.max(-PATH_HALF+.55,G.tx-.5);
  if(e.key==="ArrowRight")G.tx=Math.min(PATH_HALF-.55,G.tx+.5);});
